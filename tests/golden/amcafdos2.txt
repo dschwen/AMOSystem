@@ -1,0 +1,21 @@
+hash 0 6 6 54 54 16 33 60
+filenamefile.txt|file.txt||||x
+pathdh0:dir/sub||dh0:|a/b||
+extpathdh0:dir/|dh0:|dh0:dir/||a/
+pm1 1 1 1 0 1 1 1 0
+pm2 1 0 1 1 0 0 1 1 0 1
+pm3 1 0 1 1 1 1 1 1 1
+pmerr 23
+pmerr2 23
+count 5
+objfile1.txtfile1.txt-3 300 1 0-1
+fn-3 300 1file1.txt 0
+objfile2.txtfile2.txt-3 600 2 0-1
+fn-3 600 2file2.txt 0
+objfile3.txtfile3.txt-3 900 2 0-1
+fn-3 900 2file3.txt 0
+objfile4.txtfile4.txt-3 1200 3 0-1
+fn-3 1200 3file4.txt 0
+objexd 2 0 0 0-1
+fn 2 0 0exd 0
+prot----rwed--------hspa--------r-e-h-p-rwed

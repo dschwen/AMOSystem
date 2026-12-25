@@ -46,6 +46,11 @@ void each_device(void (*f)(const char *name, bool device, void *data), void *dat
 
 bool delete_file(const char *name);
 bool rename(const char *from, const char *to);
+// The protection bits (dos.library's: set bits forbid), the comment and the date (days, minutes and ticks
+// since 1978) of an object
+bool set_protection(const char *name, int32_t bits);
+bool set_comment(const char *name, const char *comment);
+bool set_file_date(const char *name, int32_t days, int32_t minutes, int32_t ticks);
 DirLock create_dir(const char *name);
 bool execute(const char *command, File input, File output);
 void delay(int32_t ticks);                              // in 50ths of a second

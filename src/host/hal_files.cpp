@@ -29,6 +29,7 @@ bool in_task();
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #if !defined(_WIN32)
 #include <sys/statvfs.h>
 #endif
@@ -569,8 +570,10 @@ void fill(FileInfoBlock *fib, const char *path, const char *name)
         int32_t type = S_ISDIR(st.st_mode) ? ST_USERDIR : ST_FILE;
         put_l(f + 4, uint32_t(type));                               // fib_DirEntryType
         put_l(f + 120, uint32_t(type));                             // fib_EntryType
-        put_l(f + 124, uint32_t(st.st_size));                       // fib_Size
-        put_l(f + 128, uint32_t((st.st_size + 511) / 512));         // fib_NumBlocks
+        // (a directory has no size here, as in AmigaDOS: not the host's 4096)
+        int64_t size = type == ST_FILE ? int64_t(st.st_size) : 0;
+        put_l(f + 124, uint32_t(size));                             // fib_Size
+        put_l(f + 128, uint32_t((size + 511) / 512));               // fib_NumBlocks
         int64_t t = int64_t(st.st_mtime) - 252460800;               // since 1.1.1978
         if (t < 0)
             t = 0;
@@ -681,6 +684,7 @@ bool info(DirLock l, void *info_data)
     if (avail > 0x7FFFFFFF / block)
         avail = 0x7FFFFFFF / block;
     id->id_DiskState = ID_VALIDATED;
+    id->id_InUse = 1;            // (the lock being asked about is one: the volume is in use, as on the Amiga)
     id->id_NumBlocks = int32_t(total);
     id->id_NumBlocksUsed = int32_t(total - avail);
     id->id_BytesPerBlock = int32_t(block);
@@ -788,6 +792,72 @@ bool rename(const char *from, const char *to)
         return true;
     last_error = dos_error(errno);
     return false;
+}
+
+// The host keeps no comments; the protection bits that matter to it are the write ones (the W bit set forbids
+// writing)
+bool set_protection(const char *name, int32_t bits)
+{
+    const char *h = host_name(name);
+    if (name_error) {
+        last_error = name_error;
+        return false;
+    }
+    if (amos::host::devices::read_only(h)) {
+        last_error = ERROR_WRITE_PROTECTED;
+        return false;
+    }
+#if !defined(_WIN32)
+    struct stat st;
+    if (stat(h, &st) < 0) {
+        last_error = dos_error(errno);
+        return false;
+    }
+    mode_t mode = bits & 4 ? st.st_mode & ~mode_t(0222) : st.st_mode | 0200;
+    if (chmod(h, mode) < 0) {
+        last_error = dos_error(errno);
+        return false;
+    }
+#endif
+    return true;
+}
+
+bool set_comment(const char *name, const char *)
+{
+    const char *h = host_name(name);
+    if (name_error) {
+        last_error = name_error;
+        return false;
+    }
+    struct stat st;
+    if (stat(h, &st) < 0) {
+        last_error = dos_error(errno);
+        return false;
+    }
+    return true;
+}
+
+bool set_file_date(const char *name, int32_t days, int32_t minutes, int32_t ticks)
+{
+    const char *h = host_name(name);
+    if (name_error) {
+        last_error = name_error;
+        return false;
+    }
+    if (amos::host::devices::read_only(h)) {
+        last_error = ERROR_WRITE_PROTECTED;
+        return false;
+    }
+#if !defined(_WIN32)
+    struct timespec times[2];
+    times[0].tv_sec = times[1].tv_sec = time_t(int64_t(days) * 86400 + int64_t(minutes) * 60 + ticks / 50 + 252460800);
+    times[0].tv_nsec = times[1].tv_nsec = 0;
+    if (utimensat(AT_FDCWD, h, times, 0) < 0) {
+        last_error = dos_error(errno);
+        return false;
+    }
+#endif
+    return true;
 }
 
 DirLock create_dir(const char *name)

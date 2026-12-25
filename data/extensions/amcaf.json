@@ -373,8 +373,8 @@
    "routine": 101,
    "terminator": 255,
    "symbol": "amcaf_disk_state",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 720,
@@ -393,8 +393,8 @@
    "routine": 99,
    "terminator": 255,
    "symbol": "amcaf_dos_hash",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 752,
@@ -403,8 +403,8 @@
    "routine": 96,
    "terminator": 255,
    "symbol": "amcaf_filename_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 768,
@@ -413,8 +413,8 @@
    "routine": 102,
    "terminator": 255,
    "symbol": "amcaf_pattern_match",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 790,
@@ -543,8 +543,8 @@
    "routine": 97,
    "terminator": 255,
    "symbol": "amcaf_path_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1004,
@@ -553,8 +553,8 @@
    "routine": 98,
    "terminator": 255,
    "symbol": "amcaf_extpath_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1020,
@@ -933,8 +933,8 @@
    "routine": 109,
    "terminator": 255,
    "symbol": "amcaf_examine_dir",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1612,
@@ -943,8 +943,8 @@
    "routine": 110,
    "terminator": 255,
    "symbol": "amcaf_examine_next_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1632,
@@ -953,8 +953,8 @@
    "routine": 111,
    "terminator": 255,
    "symbol": "amcaf_examine_stop",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1650,
@@ -963,8 +963,8 @@
    "routine": 112,
    "terminator": 255,
    "symbol": "amcaf_examine_object",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1672,
@@ -973,8 +973,8 @@
    "routine": 116,
    "terminator": 254,
    "symbol": "amcaf_object_type_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1690,
@@ -983,8 +983,8 @@
    "routine": 115,
    "terminator": 255,
    "symbol": "amcaf_object_type_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1698,
@@ -993,8 +993,8 @@
    "routine": 118,
    "terminator": 254,
    "symbol": "amcaf_object_size_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1716,
@@ -1003,8 +1003,8 @@
    "routine": 117,
    "terminator": 255,
    "symbol": "amcaf_object_size_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1724,
@@ -1013,8 +1013,8 @@
    "routine": 120,
    "terminator": 254,
    "symbol": "amcaf_object_blocks_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1744,
@@ -1023,8 +1023,8 @@
    "routine": 119,
    "terminator": 255,
    "symbol": "amcaf_object_blocks_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1752,
@@ -1033,8 +1033,8 @@
    "routine": 114,
    "terminator": 254,
    "symbol": "amcaf_object_name_s_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1772,
@@ -1043,8 +1043,8 @@
    "routine": 113,
    "terminator": 255,
    "symbol": "amcaf_object_name_s_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1780,
@@ -1053,8 +1053,8 @@
    "routine": 122,
    "terminator": 254,
    "symbol": "amcaf_object_date_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1798,
@@ -1063,8 +1063,8 @@
    "routine": 121,
    "terminator": 255,
    "symbol": "amcaf_object_date_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1806,
@@ -1073,8 +1073,8 @@
    "routine": 124,
    "terminator": 254,
    "symbol": "amcaf_object_time_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1824,
@@ -1083,8 +1083,8 @@
    "routine": 123,
    "terminator": 255,
    "symbol": "amcaf_object_time_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1832,
@@ -1093,8 +1093,8 @@
    "routine": 127,
    "terminator": 255,
    "symbol": "amcaf_object_protection_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1858,
@@ -1103,8 +1103,8 @@
    "routine": 126,
    "terminator": 254,
    "symbol": "amcaf_object_protection_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1882,
@@ -1113,8 +1113,8 @@
    "routine": 125,
    "terminator": 255,
    "symbol": "amcaf_object_protection_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1890,
@@ -1123,8 +1123,8 @@
    "routine": 129,
    "terminator": 254,
    "symbol": "amcaf_object_comment_s_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1912,
@@ -1133,8 +1133,8 @@
    "routine": 128,
    "terminator": 254,
    "symbol": "amcaf_object_comment_s_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1920,
@@ -1143,8 +1143,8 @@
    "routine": 130,
    "terminator": 255,
    "symbol": "amcaf_protect_object",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1944,
@@ -1153,8 +1153,8 @@
    "routine": 131,
    "terminator": 255,
    "symbol": "amcaf_set_object_comment",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 1972,
@@ -3253,8 +3253,8 @@
    "routine": 132,
    "terminator": 255,
    "symbol": "amcaf_set_object_date",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_dos.cpp"
   },
   {
    "offset": 5906,

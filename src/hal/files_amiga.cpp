@@ -79,6 +79,13 @@ void each_device(void (*f)(const char *name, bool device, void *data), void *dat
 
 bool delete_file(const char *name) { return DeleteFile(name); }
 bool rename(const char *from, const char *to) { return Rename(from, to); }
+bool set_protection(const char *name, int32_t bits) { return SetProtection(name, bits); }
+bool set_comment(const char *name, const char *comment) { return SetComment(name, comment); }
+bool set_file_date(const char *name, int32_t days, int32_t minutes, int32_t ticks)
+{
+    DateStamp stamp = {days, minutes, ticks};
+    return SetFileDate(name, &stamp);
+}
 DirLock create_dir(const char *name) { return DirLock(CreateDir(name)); }
 bool execute(const char *command, File input, File output) { return Execute(command, BPTR(input), BPTR(output)); }
 void delay(int32_t ticks) { Delay(ticks); }

@@ -1,0 +1,9 @@
+date 15000 1966230
+state 2
+nostop 23
+dirfile 94
+dirmissing 81
+objmissing 81
+protmissing 81
+datemissing 81
+statenocolon 81

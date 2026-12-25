@@ -216,7 +216,8 @@ part of these; the rest has to be derived from the disassembly.
 
 Checked against the original libraries with `tests/run.py --reference` (the emulator runs them) and
 `tests/host_run.py` (the C++): `amcafpt`, `amcafraw`, `amcafmath`, `amcafstr`, `amcafbank`,
-`amcafstretch*`, `amcafjoy`, `amcafcolour`, `extmisc`, `turbomisc`; each
+`amcafstretch*`, `amcafjoy`, `amcafcolour`, `amcafblit`, `amcafcopy`, `amcafplot`, `amcafdraw`,
+`amcafdos`, `amcafdos2`, `amcafdos3`, `extmisc`, `turbomisc`; each
 records the original's results, the C++ reproduces them. Done: the Protracker player and all of its
 commands (AMCAF `Pt ...`), the integer, bit, memory, string and bank functions, the colour values and
 the parallel-port joysticks / second mouse of AMCAF, the integer, bit, memory and quick-maths
@@ -234,6 +235,13 @@ machine, read memory by accident, or cannot be reproduced):
 - the bank commands (`Bank Code`, `Bank Delta`, `Bank Stretch`, `Bank Copy`...) keep to the range they
   are given: the original's `Bank Delta` of a whole bank writes 1.5 times past it, and a zero-length
   range or an odd address (a word access) crashes it; those are an illegal function call (error 23);
+- `Blitter` plane numbers that are negative are an error (the original lets them through); the `B` and
+  `C` data of a `Blitter Copy` channel that is not enabled is not reproduced (the test uses only
+  minterms of the enabled channels);
+- `Disk State("NOPE:")` of a volume that is not there crashes the original (an address error); the C++
+  gives "file not found" (81). Protection bits and file comments are not stored on the host (`Protect
+  Object` changes only the write bit, `Set Object Comment` checks that the file is there); `Disk Type`
+  is approximate there. `Pattern Match` answers 1 for a match (as the original does, not -1);
 - `Pt Play` takes a bank that is flagged chip memory (the original wants its address below 2MB);
 - on the Amiga the C++ player ticks from the vertical blank, never from a CIA timer (the original
   libraries, which the Amiga uses, do use the CIA).

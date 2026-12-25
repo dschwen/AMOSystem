@@ -48,74 +48,14 @@ void amcaf_coords_bank_1(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 void amcaf_coords_bank_2(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // coords read (I0,0,0,0t0,0,0,0)
 void amcaf_coords_read(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// filename$ (22)
-uint32_t amcaf_filename_s(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// path$ (22)
-uint32_t amcaf_path_s(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// extpath$ (22)
-uint32_t amcaf_extpath_s(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// dos hash (02)
-int32_t amcaf_dos_hash(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
 // disk type (02)
 int32_t amcaf_disk_type(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// disk state (02)
-int32_t amcaf_disk_state(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// pattern match (02,2)
-int32_t amcaf_pattern_match(GuestString, GuestString) { ext3::unsupported(ext3::Id::amcaf); }
 // sload (I0t0,0)
 void amcaf_sload(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // ssave (I0,0t0)
 void amcaf_ssave(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // file copy (I2t2)
 void amcaf_file_copy(GuestString, GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// examine dir (I2)
-void amcaf_examine_dir(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// examine next$ (2)
-uint32_t amcaf_examine_next_s() { ext3::unsupported(ext3::Id::amcaf); }
-// examine stop (I)
-void amcaf_examine_stop() { ext3::unsupported(ext3::Id::amcaf); }
-// examine object (I2)
-void amcaf_examine_object(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object name$ (22)
-uint32_t amcaf_object_name_s_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object name$ (2)
-uint32_t amcaf_object_name_s_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object type (02)
-int32_t amcaf_object_type_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object type (0)
-int32_t amcaf_object_type_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object size (02)
-int32_t amcaf_object_size_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object size (0)
-int32_t amcaf_object_size_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object blocks (02)
-int32_t amcaf_object_blocks_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object blocks (0)
-int32_t amcaf_object_blocks_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object date (02)
-int32_t amcaf_object_date_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object date (0)
-int32_t amcaf_object_date_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object time (02)
-int32_t amcaf_object_time_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object time (0)
-int32_t amcaf_object_time_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object protection (02)
-int32_t amcaf_object_protection_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object protection (0)
-int32_t amcaf_object_protection_0() { ext3::unsupported(ext3::Id::amcaf); }
-// object protection$ (20)
-uint32_t amcaf_object_protection_s(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// object comment$ (22)
-uint32_t amcaf_object_comment_s_1(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// object comment$ (2)
-uint32_t amcaf_object_comment_s_0() { ext3::unsupported(ext3::Id::amcaf); }
-// protect object (I2,0)
-void amcaf_protect_object(GuestString, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// set object comment (I2,2)
-void amcaf_set_object_comment(GuestString, GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// set object date (I2,0,0)
-void amcaf_set_object_date(GuestString, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // extdefault (I0)
 void amcaf_extdefault(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // extremove (I0)
