@@ -7,6 +7,7 @@
 // goes on behind it.
 
 #include "host/devices.h"
+#include "host/frame.h"
 #include "host/romfont.h"
 
 #include <dirent.h>
@@ -44,7 +45,7 @@ void message(const char *text);
 
 namespace {
 
-constexpr int W = 768, H = 288, Cols = W / 8, Rows = H / 8;
+constexpr int W = FrameWidth, H = FrameHeight, Cols = W / 8, Rows = H / 8;
 // the panel: columns and rows of 8x8 cells
 constexpr int PCol = 3, PRow = 2, PCols = Cols - 6, PRows = Rows - 5;
 constexpr uint32_t Back = 0x0B1B4D, Edge = 0xFFFFFF, Fg = 0xFFFFFF, Dim = 0xA0B4D8, Select = 0xFFCC33, SelectFg = 0x000000,

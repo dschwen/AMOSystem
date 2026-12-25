@@ -17,13 +17,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "host/frame.h"
 #include "host/windows_crt.h"
 
 using namespace amos;
 
 namespace amos::host {
 
-constexpr int FrameWidth = 768, FrameHeight = 288;
 constexpr int FirstLine = 26;                   // the beam's line of the frame's first
 constexpr int FirstX = 0x5C;                    // the lores position of its left edge
 
@@ -236,22 +236,27 @@ void display_frame(uint32_t *out)
             int first = hires ? ddfstrt * 2 + 9 : ddfstrt * 2 + 17;
             int delay1 = con1 & 15, delay2 = con1 >> 4 & 15;
             int pixels = words * 16;
-            for (int i = 0; i < pixels; i++) {
-                int value = 0;
-                for (int p = 0; p < depth; p++) {
-                    int delay = (p & 1) ? delay2 : delay1;
-                    int k = i - (hires ? delay * 2 : delay);
-                    if (k < 0)
-                        continue;
-                    uint16_t word = chip_w(planes[p] + uint32_t(k >> 4) * 2);
+            // each plane's bits, a word read once for its 16 pixels (the plane's delay moves it right)
+            uint8_t value[64 * 16] = {};
+            for (int p = 0; p < depth; p++) {
+                int delay = (p & 1) ? delay2 : delay1;
+                if (hires)
+                    delay *= 2;
+                uint16_t word = 0;
+                for (int i = delay; i < pixels; i++) {
+                    int k = i - delay;
+                    if (!(k & 15))
+                        word = chip_w(planes[p] + uint32_t(k >> 4) * 2);
                     if (word & (0x8000 >> (k & 15)))
-                        value |= 1 << p;
+                        value[i] |= uint8_t(1 << p);
                 }
+            }
+            for (int i = 0; i < pixels; i++) {
                 // to the frame's hires positions
                 int x = hires ? (first - FirstX) * 2 + i : (first - FirstX) * 2 + 2 * i;
                 for (int r = 0; r < (hires ? 1 : 2); r++)
                     if (x + r >= 0 && x + r < FrameWidth)
-                        pf[x + r] = uint8_t(value);
+                        pf[x + r] = value[i];
             }
             for (int p = 0; p < depth; p++) {
                 int16_t mod = int16_t(p & 1 ? st[0x10A] : st[0x108]);

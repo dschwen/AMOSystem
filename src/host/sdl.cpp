@@ -13,6 +13,7 @@
 #include "runtime/runtime.h"
 #include "runtime/glue.h"
 #include "hal/clipboard.h"
+#include "host/frame.h"
 
 #include <devices/inputevent.h>
 #include <exec/interrupts.h>
@@ -36,7 +37,6 @@ using namespace amos;
 
 namespace amos::host {
 
-constexpr int FrameWidth = 768, FrameHeight = 288;
 #if defined(_WIN32)
 constexpr int DefaultScale = 1;
 #else

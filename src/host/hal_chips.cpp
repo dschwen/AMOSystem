@@ -46,18 +46,37 @@ uint32_t pointer(uint32_t offset) { return uint32_t(word(offset)) << 16 | word(o
 uint16_t read_word(uint32_t at) { return amos::peek_w(amos::ptr<void>(at & ~1u)); }
 void write_word(uint32_t at, uint16_t v) { amos::poke_w(amos::ptr<void>(at & ~1u), v); }
 
-uint16_t minterm(uint8_t m, uint16_t a, uint16_t b, uint16_t c)
+// The blitter's logic function: the minterm's eight bits each select one combination of A, B and C. Its
+// bits as masks, once for a blit (not a branch for each of them for every word)
+struct Minterm {
+    uint16_t sel[8];
+    explicit Minterm(uint8_t m)
+    {
+        for (int i = 0; i < 8; i++)
+            sel[i] = m >> i & 1 ? 0xFFFF : 0;
+    }
+    uint16_t operator()(uint16_t a, uint16_t b, uint16_t c) const
+    {
+        uint16_t na = ~a, nb = ~b, nc = ~c;
+        return uint16_t(sel[0] & na & nb & nc | sel[1] & na & nb & c | sel[2] & na & b & nc | sel[3] & na & b & c |
+                        sel[4] & a & nb & nc | sel[5] & a & nb & c | sel[6] & a & b & nc | sel[7] & a & b & c);
+    }
+};
+
+// The area fill of one word, from the right (bit 0): carry is the fill's state coming in. Each output bit
+// is the running parity of the data bits up to it; inclusive keeps the edges (the data bit itself too),
+// exclusive drops the left one. Leaves the carry for the next word
+uint16_t fill_word(uint16_t d, bool &carry, bool exclusive)
 {
-    uint16_t d = 0;
-    if (m & 0x01) d |= ~a & ~b & ~c;
-    if (m & 0x02) d |= ~a & ~b & c;
-    if (m & 0x04) d |= ~a & b & ~c;
-    if (m & 0x08) d |= ~a & b & c;
-    if (m & 0x10) d |= a & ~b & ~c;
-    if (m & 0x20) d |= a & ~b & c;
-    if (m & 0x40) d |= a & b & ~c;
-    if (m & 0x80) d |= a & b & c;
-    return d;
+    uint16_t parity = d;
+    parity ^= uint16_t(parity << 1);
+    parity ^= uint16_t(parity << 2);
+    parity ^= uint16_t(parity << 4);
+    parity ^= uint16_t(parity << 8);
+    if (carry)
+        parity = uint16_t(~parity);
+    carry = parity >> 15 & 1;
+    return exclusive ? parity : uint16_t(parity | d);
 }
 
 // The blitter's line mode (BLTCON1 bit 0): a pixel at a time, from the start bit of A's shift in the word of
@@ -77,7 +96,7 @@ void line(uint16_t size)
     if (!length)
         length = 1024;
     int ashift = con0 >> 12, bshift = con1 >> 12;
-    uint8_t m = uint8_t(con0);
+    const Minterm minterm{uint8_t(con0)};
     bool sign = con1 & 0x40, single = con1 & 0x02, sud = con1 & 0x10, sul = con1 & 0x08, aul = con1 & 0x04;
     bool dot = false, zero = true;
     auto right = [&] {
@@ -108,7 +127,7 @@ void line(uint16_t size)
         uint16_t a = uint16_t((adat & first_mask) >> ashift);
         uint16_t b = (bdat >> bshift & 1) ? 0xFFFF : 0;
         bshift = (bshift - 1) & 15;
-        uint16_t d = minterm(m, a, b, read_word(cpt));
+        uint16_t d = minterm(a, b, read_word(cpt));
         if (!single || !dot) {
             write_word(dpt, d);
             dot = true;
@@ -159,7 +178,7 @@ void blit(uint16_t size)
         height = 1024;
     bool use_a = con0 & 0x0800, use_b = con0 & 0x0400, use_c = con0 & 0x0200, use_d = con0 & 0x0100;
     int ashift = con0 >> 12, bshift = con1 >> 12;
-    uint8_t m = uint8_t(con0);
+    const Minterm minterm{uint8_t(con0)};
     bool desc = con1 & 0x0002;
     bool fill = con1 & 0x0018, exclusive = con1 & 0x0010;
     int step = desc ? -2 : 2;
@@ -197,26 +216,9 @@ void blit(uint16_t size)
             }
             prev_a = a;
             prev_b = b;
-            uint16_t d = minterm(m, as, bs, c);
-            if (fill) {
-                // area fill, from the right: inclusive the edges kept,
-                // exclusive the left ones dropped
-                uint16_t out = 0;
-                for (int bit = 0; bit < 16; bit++) {
-                    bool in = d & (1 << bit);
-                    bool o;
-                    if (exclusive) {
-                        carry ^= in;
-                        o = carry;
-                    } else {
-                        o = in || carry;
-                        carry ^= in;
-                    }
-                    if (o)
-                        out |= uint16_t(1 << bit);
-                }
-                d = out;
-            }
+            uint16_t d = minterm(as, bs, c);
+            if (fill)
+                d = fill_word(d, carry, exclusive);
             if (d)
                 zero = false;
             if (use_d) {
