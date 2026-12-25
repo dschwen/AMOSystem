@@ -120,6 +120,12 @@ uint32_t frame[FrameWidth * FrameHeight];
 // (there is no copper list then, the frames would be black)
 uint32_t held[FrameWidth * FrameHeight];
 bool holding, held_uploaded;
+// The picture last put on the window: a frame that is the same is not drawn again (an idle editor is the
+// same frame fifty times a second), unless the window needs it (an event of the window, the renderer's
+// reset) or half a second has passed
+uint32_t presented[FrameWidth * FrameHeight];
+bool redraw = true;
+int unchanged_frames;
 uint32_t composed[FrameWidth * FrameHeight];     // the frame with the host's overlay on it
 int scale = DefaultScale;                        // the window's magnification
 
@@ -412,6 +418,7 @@ void events()
     while (sdl.PollEvent(e)) {
         uint32_t type;
         memcpy(&type, e, 4);
+        if (type == 0x200 || type == 0x2000 || type == 0x2001) redraw = true;   // a window event, the renderer's reset
         if (type == 0x200 && e[12] == 13) clipboard_latched = 0; // focus lost
         if (type == 0x100) {                // SDL_QUIT
             exit(0);
@@ -629,6 +636,14 @@ void window_frame()
         overlay::draw(composed);
         picture = composed;
     }
+    if (!redraw && unchanged_frames < 25 && !memcmp(picture, presented, sizeof presented)) {
+        unchanged_frames++;
+        events();
+        return;
+    }
+    unchanged_frames = 0;
+    redraw = false;
+    memcpy(presented, picture, sizeof presented);
     // (the held picture only once, when nothing is on it)
     if (!behind || over || !held_uploaded) {
         sdl.UpdateTexture(texture, nullptr, picture, FrameWidth * 4);
