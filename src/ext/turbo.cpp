@@ -4,31 +4,40 @@
 // the library's own numbers (R031...) where a comment says what they were.
 
 #include "core/guest_scratch.h"
-#include "ext/third_party.h"
+#include "ext/turbo.h"
 #include "hal/system.h"
 #include "lib/strings.h"
 
 #include <graphics/rastport.h>
 
 using namespace amos;
+using namespace amos::turbo;
 using ext3::Id;
 
 namespace {
 
-// The extension's data (ExtAdr): the library's own 1752 bytes
 constexpr uint32_t StateSize = 1752;
-enum : uint32_t {
-    SceneIconBank = 952,        // word: the icon bank Scene Icon uses (2)
-    MaskPalette = 920,          // word, -1
-    MaskColours = 936,          // word, -1
-    Unknown956 = 956,           // long, -1
-    PlaneMask = 1084,           // word: Set Planes (-1: all)
-};
-
 uint8_t *state() { static uint8_t *zone = guest_object<uint8_t>(StateSize); return zone; }
+
+} // namespace
+
+namespace amos::turbo {
+
 uint8_t *state_at(uint32_t at) { return state() + at; }
 
 Screen *screen() { return ptr<Screen>(idata().ScOnAd); }
+
+Planes planes_of(int32_t n)
+{
+    Regs r;
+    r.d[1] = uint32_t(n);
+    lib_call(L_GetEc, r);
+    return {ptr<Screen>(r.a[0]), ptr<be_u32>(r.d[0])};
+}
+
+} // namespace amos::turbo
+
+namespace {
 
 // The byte of a plane's row that holds pixel x of line y: the line's start (a word product), then
 // the byte of x added to its low word only, as the library does (the high word stays)
@@ -191,6 +200,8 @@ void turbo_default()
     poke_l(state_at(Unknown956), 0xFFFFFFFFu);
     poke_w(state_at(MaskPalette), 0xFFFF);
     poke_w(state_at(MaskColours), 0xFFFF);
+    shapes_default();
+    blits_default();
 }
 
 void turbo_end() { turbo_default(); }

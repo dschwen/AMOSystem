@@ -133,8 +133,8 @@
    "routine": 14,
    "terminator": 255,
    "symbol": "turbo_reserve_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 202,
@@ -143,8 +143,8 @@
    "routine": 15,
    "terminator": 255,
    "symbol": "turbo_check_erase",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 220,
@@ -153,8 +153,8 @@
    "routine": 16,
    "terminator": 255,
    "symbol": "turbo_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 238,
@@ -163,8 +163,8 @@
    "routine": 17,
    "terminator": 255,
    "symbol": "turbo_set_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 262,
@@ -173,8 +173,8 @@
    "routine": 18,
    "terminator": 255,
    "symbol": "turbo_reset_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 280,
@@ -183,8 +183,8 @@
    "routine": 19,
    "terminator": 255,
    "symbol": "turbo_hit_spr_zone",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 304,
@@ -193,8 +193,8 @@
    "routine": 20,
    "terminator": 255,
    "symbol": "turbo_hit_bob_zone",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 328,
@@ -203,8 +203,8 @@
    "routine": 21,
    "terminator": 255,
    "symbol": "turbo_hit_spr_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 356,
@@ -223,8 +223,8 @@
    "routine": 23,
    "terminator": 255,
    "symbol": "turbo_r_move",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 386,
@@ -233,8 +233,8 @@
    "routine": 24,
    "terminator": 255,
    "symbol": "turbo_r_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 402,
@@ -243,8 +243,8 @@
    "routine": 25,
    "terminator": 255,
    "symbol": "turbo_r_box",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 416,
@@ -253,8 +253,8 @@
    "routine": 26,
    "terminator": 255,
    "symbol": "turbo_r_home",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 432,
@@ -263,8 +263,8 @@
    "routine": 27,
    "terminator": 255,
    "symbol": "turbo_r_bar",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 446,
@@ -273,8 +273,8 @@
    "routine": 28,
    "terminator": 255,
    "symbol": "turbo_reserve_object",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 470,
@@ -283,8 +283,8 @@
    "routine": 30,
    "terminator": 255,
    "symbol": "turbo_define_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 494,
@@ -293,8 +293,8 @@
    "routine": 31,
    "terminator": 255,
    "symbol": "turbo_define_move",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 518,
@@ -303,8 +303,8 @@
    "routine": 32,
    "terminator": 255,
    "symbol": "turbo_define_stop",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 538,
@@ -313,8 +313,8 @@
    "routine": 33,
    "terminator": 255,
    "symbol": "turbo_define_attr",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 562,
@@ -323,8 +323,8 @@
    "routine": 34,
    "terminator": 255,
    "symbol": "turbo_object_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 580,
@@ -333,8 +333,8 @@
    "routine": 35,
    "terminator": 255,
    "symbol": "turbo_r_object_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 604,
@@ -343,8 +343,8 @@
    "routine": 36,
    "terminator": 255,
    "symbol": "turbo_object_mag_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 628,
@@ -353,8 +353,8 @@
    "routine": 37,
    "terminator": 255,
    "symbol": "turbo_r_object_mag_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 658,
@@ -363,8 +363,8 @@
    "routine": 38,
    "terminator": 255,
    "symbol": "turbo_object_erase",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 678,
@@ -373,8 +373,8 @@
    "routine": 41,
    "terminator": 255,
    "symbol": "turbo_line_3d",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 702,
@@ -383,8 +383,8 @@
    "routine": 42,
    "terminator": 255,
    "symbol": "turbo_eye_3d",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 718,
@@ -393,8 +393,8 @@
    "routine": 39,
    "terminator": 255,
    "symbol": "turbo_object_save",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 740,
@@ -403,8 +403,8 @@
    "routine": 40,
    "terminator": 255,
    "symbol": "turbo_object_load",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 760,
@@ -413,8 +413,8 @@
    "routine": 43,
    "terminator": 255,
    "symbol": "turbo_blit_store_left",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 794,
@@ -423,8 +423,8 @@
    "routine": 44,
    "terminator": 255,
    "symbol": "turbo_multi_blit",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 814,
@@ -433,8 +433,8 @@
    "routine": 45,
    "terminator": 255,
    "symbol": "turbo_blit_erase",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 832,
@@ -443,8 +443,8 @@
    "routine": 46,
    "terminator": 255,
    "symbol": "turbo_blit_speed",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 852,
@@ -453,8 +453,8 @@
    "routine": 47,
    "terminator": 255,
    "symbol": "turbo_blit_left",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 878,
@@ -473,8 +473,8 @@
    "routine": 48,
    "terminator": 255,
    "symbol": "turbo_blit_clear",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 914,
@@ -493,8 +493,8 @@
    "routine": 52,
    "terminator": 255,
    "symbol": "turbo_reserve_stars",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 950,
@@ -503,8 +503,8 @@
    "routine": 53,
    "terminator": 255,
    "symbol": "turbo_define_star",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 976,
@@ -513,8 +513,8 @@
    "routine": 54,
    "terminator": 255,
    "symbol": "turbo_display_stars",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 996,
@@ -523,8 +523,8 @@
    "routine": 55,
    "terminator": 255,
    "symbol": "turbo_stars_erase",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1014,
@@ -533,8 +533,8 @@
    "routine": 56,
    "terminator": 255,
    "symbol": "turbo_stars_compute",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1036,
@@ -543,8 +543,8 @@
    "routine": 57,
    "terminator": 255,
    "symbol": "turbo_stars_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1052,
@@ -553,8 +553,8 @@
    "routine": 58,
    "terminator": 255,
    "symbol": "turbo_stars_speed",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1076,
@@ -563,8 +563,8 @@
    "routine": 59,
    "terminator": 255,
    "symbol": "turbo_stars_clip",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1100,
@@ -583,8 +583,8 @@
    "routine": 61,
    "terminator": 255,
    "symbol": "turbo_f_circle",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1138,
@@ -603,8 +603,8 @@
    "routine": 66,
    "terminator": 255,
    "symbol": "turbo_stars_int_on",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1170,
@@ -613,8 +613,8 @@
    "routine": 67,
    "terminator": 255,
    "symbol": "turbo_stars_int_off",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1190,
@@ -623,8 +623,8 @@
    "routine": 68,
    "terminator": 255,
    "symbol": "turbo_blit_int_on",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1210,
@@ -633,8 +633,8 @@
    "routine": 69,
    "terminator": 255,
    "symbol": "turbo_blit_int_off",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1228,
@@ -643,8 +643,8 @@
    "routine": 70,
    "terminator": 254,
    "symbol": "turbo_f_draw_4",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1248,
@@ -653,8 +653,8 @@
    "routine": 74,
    "terminator": 255,
    "symbol": "turbo_f_draw_2",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1258,
@@ -663,8 +663,8 @@
    "routine": 73,
    "terminator": 255,
    "symbol": "turbo_object_limit",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 1278,
@@ -683,8 +683,8 @@
    "routine": 77,
    "terminator": 255,
    "symbol": "turbo_plane_offset",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1322,
@@ -693,8 +693,8 @@
    "routine": 78,
    "terminator": 255,
    "symbol": "turbo_plane_swap",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1344,
@@ -703,8 +703,8 @@
    "routine": 79,
    "terminator": 255,
    "symbol": "turbo_plane_shift_up",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1370,
@@ -713,8 +713,8 @@
    "routine": 80,
    "terminator": 255,
    "symbol": "turbo_plane_shift_down",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1398,
@@ -723,8 +723,8 @@
    "routine": 81,
    "terminator": 255,
    "symbol": "turbo_plane_update",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 1418,
@@ -1173,8 +1173,8 @@
    "routine": 136,
    "terminator": 255,
    "symbol": "turbo_hit_bob_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_shapes.cpp"
   },
   {
    "offset": 2438,
@@ -1223,8 +1223,8 @@
    "routine": 141,
    "terminator": 255,
    "symbol": "turbo_blit_int_change",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 2548,
@@ -1233,8 +1233,8 @@
    "routine": 142,
    "terminator": 255,
    "symbol": "turbo_blit_int_wait",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 2568,
@@ -1263,8 +1263,8 @@
    "routine": 145,
    "terminator": 255,
    "symbol": "turbo_blit_up",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 2624,
@@ -1273,8 +1273,8 @@
    "routine": 146,
    "terminator": 255,
    "symbol": "turbo_blit_store_up",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_blits.cpp"
   },
   {
    "offset": 2656,
