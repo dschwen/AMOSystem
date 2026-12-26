@@ -18,13 +18,13 @@ using namespace amos::amcaf;
 namespace {
 
 // AmigaDOS's texts of its errors (Fault, as Kickstart 3.1 has them)
+#if !defined(__mc68000__)
+#pragma pack(push, 8)
+#endif
 struct Fault {
     int16_t number;
     const char *text;
 };
-#if !defined(__mc68000__)
-#pragma pack(push, 8)
-#endif
 const Fault faults[] = {
     {103, "not enough memory available"},
     {105, "process table full"},
