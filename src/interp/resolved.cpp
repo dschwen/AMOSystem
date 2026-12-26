@@ -172,10 +172,13 @@ int32_t greater(int32_t a, int32_t b) { return -(a > b); }
 int32_t less_or_equal(int32_t a, int32_t b) { return -(a <= b); }
 int32_t greater_or_equal(int32_t a, int32_t b) { return -(a >= b); }
 
+// (pointers in initialised data: aligned, for macOS's linker)
+#pragma pack(push, 8)
 struct IntegerOperator {
     uint16_t token;
     uint32_t (*word)(const Node &);
 };
+#pragma pack(pop)
 const IntegerOperator integer_operators[] = {
     {op::Plus, integers<add>},          {op::Minus, integers<subtract>},   {op::Multiply, integers<multiply>},
     {op::Divide, integers<divide>},     {op::Modulo, integers<modulo>},    {op::And, integers<bit_and>},

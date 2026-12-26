@@ -222,6 +222,15 @@ int32_t ieee_trans_call(uint32_t *r, int32_t offset)
     return 0;
 }
 
+// (pointers in initialised data: aligned, for macOS's linker)
+#pragma pack(push, 8)
+struct Known {
+    const char *name;
+    int32_t (*call)(uint32_t *, int32_t);
+    uint32_t base;
+};
+#pragma pack(pop)
+
 } // namespace
 
 extern "C" {
@@ -231,11 +240,6 @@ extern "C" {
 int32_t interp_lvo(uint32_t *r, uint32_t base, int32_t offset)
 {
     // (by its name once: a library stays where it is)
-    struct Known {
-        const char *name;
-        int32_t (*call)(uint32_t *, int32_t);
-        uint32_t base;
-    };
     static Known libraries[] = {{"mathffp.library", ffp_call, 0},
                                 {"mathtrans.library", trans_call, 0},
                                 {"mathieeedoubbas.library", ieee_call, 0},
