@@ -9,18 +9,7 @@
 
 using namespace amos;
 
-extern "C" uint32_t lib_get_ec(RegFrame &r);
-
 namespace {
-
-// GetEc: the screen of a number (or a Logic() / Physic() value), error 47 if there is none
-Screen *get_ec(int32_t n)
-{
-    Regs r;
-    r.d[1] = uint32_t(n);
-    lib_get_ec(reinterpret_cast<RegFrame &>(r));
-    return ptr<Screen>(r.a[0]);
-}
 
 // The plane of a screen's logic bitmap, for a plane number below the screen's count (the original's compare
 // is a signed one that lets a negative plane through: that is an illegal function call here)
@@ -66,7 +55,7 @@ void clear(int32_t screen, int32_t plane, int32_t x1, int32_t y1, int32_t x2, in
     Words w;
     if (!word_rect(x1, y1, x2, y2, w))
         return;
-    const Screen *s = get_ec(screen);
+    const Screen *s = amcaf::screen_of(screen);
     uint32_t base = logic_plane(s, plane);
     uint16_t row = uint16_t(s->EcTx >> 3);
     uint32_t offset = uint32_t(w.y) * row + 2u * w.first;
@@ -88,13 +77,13 @@ void clear(int32_t screen, int32_t plane, int32_t x1, int32_t y1, int32_t x2, in
 void fill(int32_t screen, int32_t plane, int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t to_screen,
           int32_t to_plane)
 {
-    const Screen *d = get_ec(to_screen);
+    const Screen *d = amcaf::screen_of(to_screen);
     uint32_t dest = logic_plane(d, to_plane);
     uint16_t drow = uint16_t(d->EcTx >> 3);
     Words w;
     if (!word_rect(x1, y1, x2, y2, w))
         return;
-    const Screen *a = get_ec(screen);
+    const Screen *a = amcaf::screen_of(screen);
     uint32_t source = logic_plane(a, plane);
     uint16_t arow = uint16_t(a->EcTx >> 3);
     auto last_word = [&](uint16_t row) {
@@ -148,7 +137,7 @@ void copy(const Pair *pairs, int count, int32_t minterm)
     // channels
     for (int i = 0; i < count; i++) {
         const Pair &pair = pairs[count - 1 - i];
-        const Screen *s = get_ec(pair.screen);
+        const Screen *s = amcaf::screen_of(pair.screen);
         base[i] = logic_plane(s, pair.plane);
         row[i] = uint16_t(s->EcTx >> 3);
     }
@@ -205,7 +194,7 @@ void amcaf_blitter_wait()
 // BLITTER CLEAR screen,plane [,x1,y1 TO x2,y2]: the bits of the rectangle (all the screen) cleared
 void amcaf_blitter_clear_2(int32_t screen, int32_t plane)
 {
-    const Screen *s = get_ec(screen);
+    const Screen *s = amcaf::screen_of(screen);
     clear(screen, plane, 0, 0, s->EcTx, s->EcTy);
 }
 void amcaf_blitter_clear_6(int32_t screen, int32_t plane, int32_t x1, int32_t y1, int32_t x2, int32_t y2)
@@ -216,12 +205,12 @@ void amcaf_blitter_clear_6(int32_t screen, int32_t plane, int32_t x1, int32_t y1
 // BLITTER FILL screen,plane [,x1,y1,x2,y2] [TO screen,plane]
 void amcaf_blitter_fill_2(int32_t screen, int32_t plane)
 {
-    const Screen *s = get_ec(screen);
+    const Screen *s = amcaf::screen_of(screen);
     fill(screen, plane, 0, 0, s->EcTx, s->EcTy, screen, plane);
 }
 void amcaf_blitter_fill_4(int32_t screen, int32_t plane, int32_t to_screen, int32_t to_plane)
 {
-    const Screen *s = get_ec(screen);
+    const Screen *s = amcaf::screen_of(screen);
     fill(screen, plane, 0, 0, s->EcTx, s->EcTy, to_screen, to_plane);
 }
 void amcaf_blitter_fill_6(int32_t screen, int32_t plane, int32_t x1, int32_t y1, int32_t x2, int32_t y2)
@@ -237,7 +226,7 @@ void amcaf_blitter_fill_8(int32_t screen, int32_t plane, int32_t x1, int32_t y1,
 // BLITTER COPY LIMIT screen; BLITTER COPY LIMIT x1,y1 TO x2,y2
 void amcaf_blitter_copy_limit_1(int32_t screen)
 {
-    const Screen *s = get_ec(screen);
+    const Screen *s = amcaf::screen_of(screen);
     poke_l(amcaf::state_at(amcaf::CopyX), 0);
     poke_w(amcaf::state_at(amcaf::CopyWords), uint16_t(s->EcTx >> 4));
     poke_w(amcaf::state_at(amcaf::CopyHeight), s->EcTy);

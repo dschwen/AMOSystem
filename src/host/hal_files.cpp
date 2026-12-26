@@ -584,6 +584,15 @@ void fill(FileInfoBlock *fib, const char *path, const char *name)
     strncpy(reinterpret_cast<char *>(f + 8), name, 107);            // fib_FileName
 }
 
+// The days from 1.1.1978 to a date (Hinnant's days_from_civil)
+int32_t days_of(int year, int month, int day)
+{
+    year -= month <= 2;
+    int era = year / 400, of_era = year - era * 400;
+    int of_year = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
+    return era * 146097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719468 - 2922;
+}
+
 } // namespace
 
 bool examine(DirLock l, void *fib)
@@ -833,6 +842,80 @@ bool set_comment(const char *name, const char *)
     if (stat(h, &st) < 0) {
         last_error = dos_error(errno);
         return false;
+    }
+    return true;
+}
+
+// (the clock on the wall, as the Amiga's)
+Stamp date_stamp()
+{
+    time_t now = time(nullptr);
+    struct tm t = {};
+#if defined(_WIN32)
+    localtime_s(&t, &now);
+#else
+    localtime_r(&now, &t);
+#endif
+    return {days_of(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday), t.tm_hour * 60 + t.tm_min, t.tm_sec * 50};
+}
+
+bool string_to_date(const char *date, const char *time, Stamp &to)
+{
+    to = {};
+    auto number = [](const char *&p, int digits, int &n) {
+        int k = 0;
+        for (n = 0; k < digits && *p >= '0' && *p <= '9'; k++)
+            n = n * 10 + *p++ - '0';
+        return k > 0;
+    };
+    // the first letters of a name of the list (each ended by a space), case apart: its number, or -1
+    auto named = [](const char *p, size_t length, const char *list) {
+        for (int n = 0; *list; n++) {
+            size_t size = strcspn(list, " ");
+            if (size == length && !strncasecmp(p, list, length))
+                return n;
+            list += size + 1;
+        }
+        return -1;
+    };
+    if (date) {
+        int day, year;
+        const char *p = date;
+        if (number(p, 2, day)) {
+            static const int lengths[] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+            if (*p++ != '-' || strlen(p) < 4)
+                return false;
+            int month = named(p, 3, "jan feb mar apr may jun jul aug sep oct nov dec ");
+            p += 3;
+            if (month < 0 || *p++ != '-' || !number(p, 2, year) || *p)
+                return false;
+            year += year < 78 ? 2000 : 1900;
+            if (day < 1 || day > lengths[month] || (month == 1 && day == 29 && year % 4))
+                return false;
+            to.days = days_of(year, month + 1, day);
+        } else {
+            int32_t today = date_stamp().days;
+            int n = named(p, strlen(p), "today yesterday tomorrow ");
+            int week = named(p, strlen(p), "sunday monday tuesday wednesday thursday friday saturday ");
+            if (n >= 0)
+                to.days = today + (n == 1 ? -1 : n == 2);
+            else if (week >= 0)                     // (the last one)
+                to.days = today - (today % 7 - week + 6) % 7 - 1;
+            else
+                return false;
+        }
+    }
+    if (time) {
+        int hour, minute, second = 0;
+        const char *p = time;
+        if (!number(p, 2, hour) || *p++ != ':' || !number(p, 2, minute))
+            return false;
+        if (*p == ':' && !number(++p, 2, second))
+            return false;
+        if (*p || hour > 23 || minute > 59 || second > 59)
+            return false;
+        to.minutes = hour * 60 + minute;
+        to.ticks = second * 50;
     }
     return true;
 }

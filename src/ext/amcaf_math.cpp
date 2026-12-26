@@ -36,6 +36,10 @@ uint32_t divs(int32_t dividend, int16_t divisor)
     return uint32_t(dividend % divisor) << 16 | uint16_t(quotient);
 }
 
+}  // namespace
+
+namespace amos::amcaf {
+
 // The sine as the library builds it at the start: 1024 words from a quarter, with the peaks +256 and -256
 const int16_t *sine_table()
 {
@@ -59,7 +63,7 @@ const int16_t *sine_table()
     return table;
 }
 
-}  // namespace
+} // namespace amos::amcaf
 
 extern "C" {
 
@@ -206,7 +210,7 @@ int32_t amcaf_qsin(int32_t angle, int32_t radius)
 {
     if (!radius)
         return 0;
-    int32_t product = int32_t(sine_table()[angle & 1023]) * int16_t(radius);
+    int32_t product = int32_t(amcaf::sine_table()[angle & 1023]) * int16_t(radius);
     int32_t rounded = (product >> 8) + ((product >> 7) & 1);
     return int16_t(rounded);
 }

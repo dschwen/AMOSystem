@@ -51,6 +51,14 @@ bool rename(const char *from, const char *to);
 bool set_protection(const char *name, int32_t bits);
 bool set_comment(const char *name, const char *comment);
 bool set_file_date(const char *name, int32_t days, int32_t minutes, int32_t ticks);
+// Dates as dos.library's DateStamp: days since 1.1.1978, minutes of the day, 50ths of a second of the minute
+struct Stamp {
+    int32_t days, minutes, ticks;
+};
+Stamp date_stamp();                                     // now
+// StrToDate in the DOS format: a date ("05-Jan-98", a day's name, "today"...) or a time ("12:30:05"), the
+// other nullptr; false: not one
+bool string_to_date(const char *date, const char *time, Stamp &to);
 DirLock create_dir(const char *name);
 bool execute(const char *command, File input, File output);
 void delay(int32_t ticks);                              // in 50ths of a second

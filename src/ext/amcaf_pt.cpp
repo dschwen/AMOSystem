@@ -1520,6 +1520,7 @@ void amcaf_default()
     p.bpm = 125;
     p.volume = 64;
     p.signal = 0;
+    amcaf::particles_default();
 }
 
 void amcaf_end()

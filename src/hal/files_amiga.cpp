@@ -86,6 +86,23 @@ bool set_file_date(const char *name, int32_t days, int32_t minutes, int32_t tick
     struct DateStamp stamp = {days, minutes, ticks};
     return SetFileDate(name, &stamp);
 }
+Stamp date_stamp()
+{
+    struct DateStamp s;
+    DateStamp(&s);
+    return {s.ds_Days, s.ds_Minute, s.ds_Tick};
+}
+bool string_to_date(const char *date, const char *time, Stamp &to)
+{
+    struct DateTime d = {};
+    d.dat_Format = FORMAT_DOS;
+    d.dat_StrDate = const_cast<STRPTR>(date);
+    d.dat_StrTime = const_cast<STRPTR>(time);
+    if (!StrToDate(&d))
+        return false;
+    to = {d.dat_Stamp.ds_Days, d.dat_Stamp.ds_Minute, d.dat_Stamp.ds_Tick};
+    return true;
+}
 DirLock create_dir(const char *name) { return DirLock(CreateDir(name)); }
 bool execute(const char *command, File input, File output) { return Execute(command, BPTR(input), BPTR(output)); }
 void delay(int32_t ticks) { Delay(ticks); }

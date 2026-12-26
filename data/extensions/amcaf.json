@@ -433,8 +433,8 @@
    "routine": 204,
    "terminator": 255,
    "symbol": "amcaf_x_raster",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 824,
@@ -443,8 +443,8 @@
    "routine": 205,
    "terminator": 255,
    "symbol": "amcaf_y_raster",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 838,
@@ -1163,8 +1163,8 @@
    "routine": 210,
    "terminator": 255,
    "symbol": "amcaf_set_sprite_priority",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 1998,
@@ -1173,8 +1173,8 @@
    "routine": 320,
    "terminator": 255,
    "symbol": "amcaf_current_date",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2016,
@@ -1183,8 +1183,8 @@
    "routine": 321,
    "terminator": 255,
    "symbol": "amcaf_current_time",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2034,
@@ -1193,8 +1193,8 @@
    "routine": 322,
    "terminator": 255,
    "symbol": "amcaf_cd_year",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2048,
@@ -1203,8 +1203,8 @@
    "routine": 323,
    "terminator": 255,
    "symbol": "amcaf_cd_month",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2064,
@@ -1213,8 +1213,8 @@
    "routine": 324,
    "terminator": 255,
    "symbol": "amcaf_cd_day",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2078,
@@ -1223,8 +1223,8 @@
    "routine": 325,
    "terminator": 255,
    "symbol": "amcaf_cd_weekday",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2096,
@@ -1233,8 +1233,8 @@
    "routine": 329,
    "terminator": 255,
    "symbol": "amcaf_ct_hour",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2110,
@@ -1243,8 +1243,8 @@
    "routine": 330,
    "terminator": 255,
    "symbol": "amcaf_ct_minute",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2126,
@@ -1253,8 +1253,8 @@
    "routine": 331,
    "terminator": 255,
    "symbol": "amcaf_ct_second",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2142,
@@ -1263,8 +1263,8 @@
    "routine": 332,
    "terminator": 255,
    "symbol": "amcaf_ct_tick",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 2156,
@@ -1443,8 +1443,8 @@
    "routine": 79,
    "terminator": 255,
    "symbol": "amcaf_convert_grey",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 2444,
@@ -1593,8 +1593,8 @@
    "routine": 304,
    "terminator": 255,
    "symbol": "amcaf_td_stars_bank",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2708,
@@ -1603,8 +1603,8 @@
    "routine": 305,
    "terminator": 254,
    "symbol": "amcaf_td_stars_limit_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2730,
@@ -1613,8 +1613,8 @@
    "routine": 306,
    "terminator": 255,
    "symbol": "amcaf_td_stars_limit_4",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2744,
@@ -1623,8 +1623,8 @@
    "routine": 307,
    "terminator": 255,
    "symbol": "amcaf_td_stars_origin",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2768,
@@ -1633,8 +1633,8 @@
    "routine": 308,
    "terminator": 255,
    "symbol": "amcaf_td_stars_init",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2788,
@@ -1643,8 +1643,8 @@
    "routine": 313,
    "terminator": 255,
    "symbol": "amcaf_td_stars_single_do",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2812,
@@ -1653,8 +1653,8 @@
    "routine": 314,
    "terminator": 255,
    "symbol": "amcaf_td_stars_double_do",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2836,
@@ -1663,8 +1663,8 @@
    "routine": 315,
    "terminator": 255,
    "symbol": "amcaf_td_stars_single_del",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2862,
@@ -1673,8 +1673,8 @@
    "routine": 316,
    "terminator": 255,
    "symbol": "amcaf_td_stars_double_del",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2888,
@@ -1683,8 +1683,8 @@
    "routine": 317,
    "terminator": 254,
    "symbol": "amcaf_td_stars_move_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2908,
@@ -1693,8 +1693,8 @@
    "routine": 318,
    "terminator": 255,
    "symbol": "amcaf_td_stars_move_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2916,
@@ -1703,8 +1703,8 @@
    "routine": 319,
    "terminator": 255,
    "symbol": "amcaf_td_stars_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2936,
@@ -1713,8 +1713,8 @@
    "routine": 309,
    "terminator": 255,
    "symbol": "amcaf_td_stars_gravity",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2962,
@@ -1723,8 +1723,8 @@
    "routine": 310,
    "terminator": 255,
    "symbol": "amcaf_td_stars_accelerate_on",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 2990,
@@ -1733,8 +1733,8 @@
    "routine": 311,
    "terminator": 255,
    "symbol": "amcaf_td_stars_accelerate_off",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3020,
@@ -1743,8 +1743,8 @@
    "routine": 312,
    "terminator": 255,
    "symbol": "amcaf_td_stars_planes",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3044,
@@ -1773,8 +1773,8 @@
    "routine": 227,
    "terminator": 254,
    "symbol": "amcaf_pix_shift_up_7",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3100,
@@ -1783,8 +1783,8 @@
    "routine": 226,
    "terminator": 255,
    "symbol": "amcaf_pix_shift_up_8",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3122,
@@ -1793,8 +1793,8 @@
    "routine": 229,
    "terminator": 254,
    "symbol": "amcaf_pix_shift_down_7",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3156,
@@ -1803,8 +1803,8 @@
    "routine": 228,
    "terminator": 255,
    "symbol": "amcaf_pix_shift_down_8",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3178,
@@ -1813,8 +1813,8 @@
    "routine": 231,
    "terminator": 254,
    "symbol": "amcaf_pix_brighten_7",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3210,
@@ -1823,8 +1823,8 @@
    "routine": 230,
    "terminator": 255,
    "symbol": "amcaf_pix_brighten_8",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3232,
@@ -1833,8 +1833,8 @@
    "routine": 233,
    "terminator": 254,
    "symbol": "amcaf_pix_darken_7",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3262,
@@ -1843,8 +1843,8 @@
    "routine": 232,
    "terminator": 255,
    "symbol": "amcaf_pix_darken_8",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3284,
@@ -1853,8 +1853,8 @@
    "routine": 225,
    "terminator": 255,
    "symbol": "amcaf_make_pix_mask",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3314,
@@ -1863,8 +1863,8 @@
    "routine": 92,
    "terminator": 255,
    "symbol": "amcaf_count_pixels",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3344,
@@ -1873,8 +1873,8 @@
    "routine": 93,
    "terminator": 254,
    "symbol": "amcaf_coords_bank_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3364,
@@ -1883,8 +1883,8 @@
    "routine": 94,
    "terminator": 255,
    "symbol": "amcaf_coords_bank_2",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3374,
@@ -1893,8 +1893,8 @@
    "routine": 95,
    "terminator": 255,
    "symbol": "amcaf_coords_read",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3406,
@@ -1903,8 +1903,8 @@
    "routine": 288,
    "terminator": 255,
    "symbol": "amcaf_splinters_bank",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3430,
@@ -1913,8 +1913,8 @@
    "routine": 291,
    "terminator": 254,
    "symbol": "amcaf_splinters_limit_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3452,
@@ -1923,8 +1923,8 @@
    "routine": 292,
    "terminator": 255,
    "symbol": "amcaf_splinters_limit_4",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3466,
@@ -1933,8 +1933,8 @@
    "routine": 293,
    "terminator": 255,
    "symbol": "amcaf_splinters_gravity",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3492,
@@ -1943,8 +1943,8 @@
    "routine": 295,
    "terminator": 255,
    "symbol": "amcaf_splinters_init",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3512,
@@ -1953,8 +1953,8 @@
    "routine": 294,
    "terminator": 255,
    "symbol": "amcaf_splinters_colour",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3538,
@@ -1963,8 +1963,8 @@
    "routine": 296,
    "terminator": 255,
    "symbol": "amcaf_splinters_single_do",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3564,
@@ -1973,8 +1973,8 @@
    "routine": 297,
    "terminator": 255,
    "symbol": "amcaf_splinters_double_do",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3590,
@@ -1983,8 +1983,8 @@
    "routine": 298,
    "terminator": 255,
    "symbol": "amcaf_splinters_single_del",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3616,
@@ -1993,8 +1993,8 @@
    "routine": 299,
    "terminator": 255,
    "symbol": "amcaf_splinters_double_del",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3642,
@@ -2003,8 +2003,8 @@
    "routine": 300,
    "terminator": 255,
    "symbol": "amcaf_splinters_move",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3662,
@@ -2013,8 +2013,8 @@
    "routine": 302,
    "terminator": 255,
    "symbol": "amcaf_splinters_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3682,
@@ -2023,8 +2023,8 @@
    "routine": 289,
    "terminator": 255,
    "symbol": "amcaf_splinters_max",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3702,
@@ -2033,8 +2033,8 @@
    "routine": 301,
    "terminator": 255,
    "symbol": "amcaf_splinters_back",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3722,
@@ -2113,8 +2113,8 @@
    "routine": 328,
    "terminator": 255,
    "symbol": "amcaf_cd_date_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 3866,
@@ -2123,8 +2123,8 @@
    "routine": 333,
    "terminator": 255,
    "symbol": "amcaf_ct_time_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 3882,
@@ -2133,8 +2133,8 @@
    "routine": 290,
    "terminator": 255,
    "symbol": "amcaf_splinters_fuel",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3904,
@@ -2143,8 +2143,8 @@
    "routine": 303,
    "terminator": 255,
    "symbol": "amcaf_splinters_active",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_particles.cpp"
   },
   {
    "offset": 3926,
@@ -2153,8 +2153,8 @@
    "routine": 284,
    "terminator": 255,
    "symbol": "amcaf_shade_bob_mask",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3948,
@@ -2163,8 +2163,8 @@
    "routine": 285,
    "terminator": 255,
    "symbol": "amcaf_shade_bob_planes",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3972,
@@ -2173,8 +2173,8 @@
    "routine": 286,
    "terminator": 255,
    "symbol": "amcaf_shade_bob_up",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 3998,
@@ -2183,8 +2183,8 @@
    "routine": 287,
    "terminator": 255,
    "symbol": "amcaf_shade_bob_down",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4026,
@@ -2193,8 +2193,8 @@
    "routine": 163,
    "terminator": 255,
    "symbol": "amcaf_ham_fade_out",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4046,
@@ -2403,8 +2403,8 @@
    "routine": 2,
    "terminator": 255,
    "symbol": "amcaf_vec_rot_pos",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4408,
@@ -2413,8 +2413,8 @@
    "routine": 3,
    "terminator": 255,
    "symbol": "amcaf_vec_rot_angles",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4434,
@@ -2423,8 +2423,8 @@
    "routine": 4,
    "terminator": 255,
    "symbol": "amcaf_vec_rot_precalc",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4456,
@@ -2433,8 +2433,8 @@
    "routine": 6,
    "terminator": 254,
    "symbol": "amcaf_vec_rot_x_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4472,
@@ -2443,8 +2443,8 @@
    "routine": 5,
    "terminator": 255,
    "symbol": "amcaf_vec_rot_x_3",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4484,
@@ -2453,8 +2453,8 @@
    "routine": 8,
    "terminator": 254,
    "symbol": "amcaf_vec_rot_y_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4500,
@@ -2463,8 +2463,8 @@
    "routine": 7,
    "terminator": 255,
    "symbol": "amcaf_vec_rot_y_3",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4512,
@@ -2493,8 +2493,8 @@
    "routine": 10,
    "terminator": 254,
    "symbol": "amcaf_vec_rot_z_0",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4564,
@@ -2503,8 +2503,8 @@
    "routine": 9,
    "terminator": 255,
    "symbol": "amcaf_vec_rot_z_3",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_vec.cpp"
   },
   {
    "offset": 4576,
@@ -2583,8 +2583,8 @@
    "routine": 223,
    "terminator": 254,
    "symbol": "amcaf_shade_pix_2",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4734,
@@ -2593,8 +2593,8 @@
    "routine": 224,
    "terminator": 255,
    "symbol": "amcaf_shade_pix_3",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4746,
@@ -2683,8 +2683,8 @@
    "routine": 201,
    "terminator": 255,
    "symbol": "amcaf_set_rain_colour",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4936,
@@ -2693,8 +2693,8 @@
    "routine": 202,
    "terminator": 254,
    "symbol": "amcaf_rain_fade_2a",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4956,
@@ -2703,8 +2703,8 @@
    "routine": 203,
    "terminator": 255,
    "symbol": "amcaf_rain_fade_2b",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 4966,
@@ -3243,8 +3243,8 @@
    "routine": 160,
    "terminator": 255,
    "symbol": "amcaf_ham_point",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_shade.cpp"
   },
   {
    "offset": 5880,
@@ -3283,8 +3283,8 @@
    "routine": 326,
    "terminator": 255,
    "symbol": "amcaf_ct_string",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 5962,
@@ -3293,8 +3293,8 @@
    "routine": 327,
    "terminator": 255,
    "symbol": "amcaf_cd_string",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_time.cpp"
   },
   {
    "offset": 5978,

@@ -26,6 +26,22 @@ uint8_t *state()
 
 uint8_t *state_at(uint32_t at) { return state() + at; }
 
+Screen *screen_of(int32_t n)
+{
+    Regs r;
+    r.d[1] = uint32_t(n);
+    lib_call(L_GetEc, r);
+    return ptr<Screen>(r.a[0]);
+}
+
+Screen *current_screen()
+{
+    uint32_t at = idata().ScOnAd;
+    if (!at)
+        error(47);
+    return ptr<Screen>(at);
+}
+
 } // namespace amos::amcaf
 
 extern "C" {
