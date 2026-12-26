@@ -214,7 +214,10 @@ bool bring_up_to_date(const fs::path &from, const fs::path &to, std::string &mes
     e.clear();
     fs::recursive_directory_iterator i(from, e), end;
     for (; !e && i != end; i.increment(e)) {
-        if (!i->is_regular_file(e))
+        // (an empty folder too: the game may write in it)
+        if (i->is_directory(e))
+            fs::create_directories(to / i->path().lexically_relative(from), e);
+        if (e || !i->is_regular_file(e))
             continue;
         std::string relative = text_of(i->path().lexically_relative(from)), is = stamp(i->path());
         fs::path target = to / path_of(relative);

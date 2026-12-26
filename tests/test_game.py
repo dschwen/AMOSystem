@@ -24,7 +24,6 @@ AMOS = Path(os.environ.get('AMOS_BIN', ROOT / 'build/host/amos')).resolve()
 TREE = os.environ.get('AMOS_TREE')
 MAC, WINDOWS = sys.platform == 'darwin', os.name == 'nt'
 AMCAF, TURBO = 'AMOSPro_AMCAF.Lib', 'AMOSPro_TURBO_Plus.Lib'
-TK_ENDPROC = 0x0390
 
 
 def commands(file):
@@ -174,12 +173,14 @@ class Game(unittest.TestCase):
         protect(False)
         (self.project / 'data.txt').write_bytes(b'a new one\r\n')
         (self.project / 'saved/result.txt').write_bytes(b'shipped too\n')
+        (self.project / 'empty').mkdir()
         (self.project / 'more.txt').write_text('more')
         self.make()
         protect(True)
         self.play('second')
         self.assertEqual((files / 'data.txt').read_bytes(), b'a new one\r\n')
         self.assertEqual((files / 'more.txt').read_text(), 'more')
+        self.assertTrue((files / 'empty').is_dir())
         self.assertEqual(saved[0].read_bytes().strip(), b'a new one|second')
 
     def test_made_in_its_data(self):
@@ -294,12 +295,11 @@ class Game(unittest.TestCase):
         self.assertIn('not implemented yet', self.make())
 
     def test_locked_procedure(self):
-        import run
         proc = line(amostok.TK_PROC, 0, 0, 0, 0, amostok.TK_VAR, 0, 0x0680)[:-2] + b'zlock1\0\0'
         proc = bytes([len(proc) // 2]) + proc[1:]
-        program = amostok.Program(lines=[proc, command(8, offset(AMCAF)), line(TK_ENDPROC), command(12, offset(TURBO))])
+        program = amostok.Program(lines=[proc, command(8, offset(AMCAF)), line(amostok.TK_ENDPROC), command(12, offset(TURBO))])
         plain = list(program.lines)
-        run.lock_procedures(program)
+        amostok.lock_procedures(program)
         self.assertNotEqual(program.lines, plain)
         program.save(str(self.project / 'My Game.AMOS'))
         self.make()

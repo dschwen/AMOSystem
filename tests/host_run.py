@@ -109,7 +109,7 @@ def prepare(name, tables):
         # (its extensions in the slots its configuration names: the program's tokens have them)
         tables = amostok.Tables([os.path.join(TREE, 'APSystem')], slots)
     program = amostok.tokenize_program(listing, tables)
-    run.lock_procedures(program)
+    amostok.lock_procedures(program)
     program.save(os.path.join(hd, name + '.AMOS'))
     # the host's own tests of the devices (docs/DEVICES.md): their disks (name.files, copied), the
     # configuration (name.conf: @FILES@ the copy) and the options of the command line (name.args)

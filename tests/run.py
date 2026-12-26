@@ -80,7 +80,6 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from PIL import Image, ImageChops, ImageFilter  # noqa: E402
 
 import amostok  # noqa: E402
-TK_ENDPROC = 0x0390
 import xinput   # noqa: E402
 import uaem     # noqa: E402
 
@@ -404,39 +403,6 @@ def play_input(script, display, out, deadline, name=None, env=None, stopped=None
         d.close()
 
 
-def lock_procedures(program):
-    """Lock (encode) the procedures whose names start with ZLOCK, as the
-    verifier's ProCode decodes them: each line's words after its first
-    token XORed with a running key, flags 6 and 5 set."""
-    lines = program.lines
-    for n, line in enumerate(lines):
-        if len(line) < 20 or struct.unpack_from('>H', line, 2)[0] != amostok.TK_PROC \
-                or not line[18:].lower().startswith(b'zlock'):
-            continue
-        end = n + 1
-        while struct.unpack_from('>H', lines[end], 2)[0] != TK_ENDPROC:
-            end += 1
-        body = b''.join(lines[n:end + 1])
-        head = bytearray(line)
-        size = len(body) - 14
-        struct.pack_into('>LH', head, 4, size, 0x0321)
-        head[11] = 0x5A
-        key = ((size << 8) | (size >> 24)) & 0xFFFFFF00 | head[11]
-        step, step2 = 1, 0x0321
-        coded = [bytes(head)]
-        for l in lines[n + 1:end + 1]:
-            l = bytearray(l)
-            for i in range(4, len(l), 2):
-                w = struct.unpack_from('>H', l, i)[0] ^ (key & 0xFFFF)
-                struct.pack_into('>H', l, i, w)
-                key = (key & 0xFFFF0000) | ((key + step) & 0xFFFF)
-                step = (step + step2) & 0xFFFF
-                key = ((key >> 1) | (key << 31)) & 0xFFFFFFFF
-            coded.append(bytes(l))
-        coded[0] = coded[0][:10] + bytes([coded[0][10] | 0x60]) + coded[0][11:]
-        lines[n:end + 1] = coded
-
-
 def extension_slots(name):
     """The extensions of other authors a test uses (tests/amos/<name>.ext: lines SLOT=FILE): they
     are put in the interpreter's configuration of the test's own copy of the AMOS drive, and in
@@ -489,7 +455,7 @@ def run_test(name, tables, amos, kickstart, workbench, timeout, visible):
     if slots:
         tables = amostok.Tables([os.path.join(amos, 'APSystem')], slots)
     program = amostok.tokenize_program(listing, tables)
-    lock_procedures(program)
+    amostok.lock_procedures(program)
     program.save(os.path.join(hd, name + '.AMOS'))
     # programs the test uses (Include, Run...): tests/amos/<name>.d/*.asc
     extra = os.path.join(TESTS, name + '.d')

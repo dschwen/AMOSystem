@@ -27,6 +27,7 @@ TK_EXT, TK_PAR1 = 0x4E, 0x74
 TK_FOR, TK_RPT, TK_WHL, TK_DO = 0x23C, 0x250, 0x268, 0x27E
 TK_EXIF, TK_EXIT, TK_IF, TK_THEN, TK_ELSE = 0x290, 0x29E, 0x2BE, 0x2C6, 0x2D0
 TK_ON, TK_PROC, TK_DATA = 0x316, 0x376, 0x404
+TK_ENDPROC = 0x390
 TK_HPR, TK_PR = 0x46A, 0x476
 TK_REM1, TK_REM2 = 0x64A, 0x652
 TK_ELSI, TK_EQU, TK_STRUS, TK_DFL, TK_DPRE = 0x25A4, 0x2A40, 0x2A64, 0x2B6A, 0x2B84
@@ -760,6 +761,39 @@ def tokenize_program(text, tables):
     if tok.double:
         header[15] = 0x83
     return Program(bytes(header), lines)
+
+
+def lock_procedures(program):
+    """Lock (encode) the procedures whose names start with ZLOCK, as the
+    verifier's ProCode decodes them: each line's words after its first
+    token XORed with a running key, flags 6 and 5 set."""
+    lines = program.lines
+    for n, line in enumerate(lines):
+        if len(line) < 20 or struct.unpack_from('>H', line, 2)[0] != TK_PROC \
+                or not line[18:].lower().startswith(b'zlock'):
+            continue
+        end = n + 1
+        while struct.unpack_from('>H', lines[end], 2)[0] != TK_ENDPROC:
+            end += 1
+        body = b''.join(lines[n:end + 1])
+        head = bytearray(line)
+        size = len(body) - 14
+        struct.pack_into('>LH', head, 4, size, 0x0321)
+        head[11] = 0x5A
+        key = ((size << 8) | (size >> 24)) & 0xFFFFFF00 | head[11]
+        step, step2 = 1, 0x0321
+        coded = [bytes(head)]
+        for l in lines[n + 1:end + 1]:
+            l = bytearray(l)
+            for i in range(4, len(l), 2):
+                w = struct.unpack_from('>H', l, i)[0] ^ (key & 0xFFFF)
+                struct.pack_into('>H', l, i, w)
+                key = (key & 0xFFFF0000) | ((key + step) & 0xFFFF)
+                step = (step + step2) & 0xFFFF
+                key = ((key >> 1) | (key << 31)) & 0xFFFFFFFF
+            coded.append(bytes(l))
+        coded[0] = coded[0][:10] + bytes([coded[0][10] | 0x60]) + coded[0][11:]
+        lines[n:end + 1] = coded
 
 
 # ---- command line -----------------------------------------------------------------
