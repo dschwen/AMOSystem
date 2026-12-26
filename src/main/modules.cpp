@@ -374,10 +374,11 @@ bool ed_config_load_texts();     // editor/config.cpp
 // Run only (-r): the program stopped, AMOSPro stops; an error (not End,
 // not the editor's or direct mode's keys) told, with its message from the
 // editor's configuration if it can be loaded
-[[noreturn]] void run_only_end(uint16_t raw)
+[[noreturn]] void run_only_end(uint16_t raw, uint32_t extension_message)
 {
     // (a negative code is the verifier's: its message is in the test
-    // messages, the program was not started; 0 and above 999 are ends)
+    // messages, the program was not started; 0 and above 999 are ends; an error
+    // of an extension brings its message)
     int16_t code = int16_t(raw);
     if (!code || code == 10 || code >= 1000)
         the_end(nullptr);
@@ -394,6 +395,12 @@ bool ed_config_load_texts();     // editor/config.cpp
         while (*p && to < text + sizeof text - 1)
             *to++ = *p++;
     };
+    if (extension_message) {                // (its number is of its own list)
+        put("Error: ");
+        put(ptr<char>(extension_message));
+        *to = 0;
+        the_end(text);
+    }
     put(code < 0 ? "Syntax error " : "Error ");
     char digits[6];
     int n = 0;
@@ -416,7 +423,7 @@ bool ed_config_load_texts();     // editor/config.cpp
     if (uint16_t(e->d[0]) == 1002 || !installed())         // System
         the_end(nullptr);
     if (run_only)
-        run_only_end(uint16_t(e->d[0]));
+        run_only_end(uint16_t(e->d[0]), int16_t(e->d[2]) >= 0 ? uint32_t(e->a[0]) : 0);
     reset_request();
     bool cold = false;
     if (!edit_load()) {

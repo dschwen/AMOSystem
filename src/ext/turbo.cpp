@@ -197,11 +197,13 @@ void turbo_default()
 {
     poke_w(state_at(SceneIconBank), 2);
     poke_w(state_at(PlaneMask), 0xFFFF);
-    poke_l(state_at(Unknown956), 0xFFFFFFFFu);
+    poke_l(state_at(ScenePalette), 0xFFFFFFFFu);
     poke_w(state_at(MaskPalette), 0xFFFF);
     poke_w(state_at(MaskColours), 0xFFFF);
     shapes_default();
     blits_default();
+    icons_default();
+    scenes_default();
 }
 
 void turbo_end() { turbo_default(); }

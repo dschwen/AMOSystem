@@ -213,8 +213,8 @@
    "routine": 22,
    "terminator": 255,
    "symbol": "turbo_raw_key",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 370,
@@ -733,8 +733,8 @@
    "routine": 82,
    "terminator": 255,
    "symbol": "turbo_f_paste_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1442,
@@ -743,8 +743,8 @@
    "routine": 83,
    "terminator": 255,
    "symbol": "turbo_f_32_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1462,
@@ -753,8 +753,8 @@
    "routine": 84,
    "terminator": 255,
    "symbol": "turbo_f_16_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1482,
@@ -763,8 +763,8 @@
    "routine": 85,
    "terminator": 255,
    "symbol": "turbo_f_16proc_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1506,
@@ -773,8 +773,8 @@
    "routine": 86,
    "terminator": 255,
    "symbol": "turbo_f_32proc_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1530,
@@ -783,8 +783,8 @@
    "routine": 87,
    "terminator": 255,
    "symbol": "turbo_x_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1544,
@@ -793,8 +793,8 @@
    "routine": 88,
    "terminator": 255,
    "symbol": "turbo_y_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1558,
@@ -803,8 +803,8 @@
    "routine": 89,
    "terminator": 255,
    "symbol": "turbo_planes_icon",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1576,
@@ -813,8 +813,8 @@
    "routine": 90,
    "terminator": 255,
    "symbol": "turbo_cpu_info",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 1590,
@@ -823,8 +823,8 @@
    "routine": 91,
    "terminator": 255,
    "symbol": "turbo_math_info",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 1606,
@@ -833,8 +833,8 @@
    "routine": 92,
    "terminator": 255,
    "symbol": "turbo_f_put_block",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1628,
@@ -843,8 +843,8 @@
    "routine": 93,
    "terminator": 255,
    "symbol": "turbo_reserve_static_block",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1656,
@@ -853,8 +853,8 @@
    "routine": 94,
    "terminator": 255,
    "symbol": "turbo_static_block_erase",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1680,
@@ -863,8 +863,8 @@
    "routine": 95,
    "terminator": 255,
    "symbol": "turbo_build_static_block",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1704,
@@ -873,8 +873,8 @@
    "routine": 96,
    "terminator": 255,
    "symbol": "turbo_f_put_static_block",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 1734,
@@ -883,8 +883,8 @@
    "routine": 97,
    "terminator": 255,
    "symbol": "turbo_scene_bank",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1752,
@@ -893,8 +893,8 @@
    "routine": 98,
    "terminator": 255,
    "symbol": "turbo_scene_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1772,
@@ -903,8 +903,8 @@
    "routine": 99,
    "terminator": 255,
    "symbol": "turbo_scene_16_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1796,
@@ -913,8 +913,8 @@
    "routine": 100,
    "terminator": 255,
    "symbol": "turbo_scene_change",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1820,
@@ -923,8 +923,8 @@
    "routine": 101,
    "terminator": 255,
    "symbol": "turbo_scene_16_change",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1846,
@@ -933,8 +933,8 @@
    "routine": 102,
    "terminator": 255,
    "symbol": "turbo_scene_16_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1876,
@@ -943,8 +943,8 @@
    "routine": 103,
    "terminator": 255,
    "symbol": "turbo_scene_16_def",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1910,
@@ -953,8 +953,8 @@
    "routine": 104,
    "terminator": 255,
    "symbol": "turbo_scene_16_restore",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1934,
@@ -963,8 +963,8 @@
    "routine": 105,
    "terminator": 255,
    "symbol": "turbo_scene_16_limit",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1956,
@@ -973,8 +973,8 @@
    "routine": 106,
    "terminator": 255,
    "symbol": "turbo_scene_32_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 1980,
@@ -983,8 +983,8 @@
    "routine": 107,
    "terminator": 255,
    "symbol": "turbo_scene_32_change",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2006,
@@ -993,8 +993,8 @@
    "routine": 108,
    "terminator": 255,
    "symbol": "turbo_scene_32_draw",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2036,
@@ -1003,8 +1003,8 @@
    "routine": 109,
    "terminator": 255,
    "symbol": "turbo_scene_16_view",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2064,
@@ -1013,8 +1013,8 @@
    "routine": 110,
    "terminator": 255,
    "symbol": "turbo_scene_32_view",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2092,
@@ -1023,8 +1023,8 @@
    "routine": 111,
    "terminator": 255,
    "symbol": "turbo_scene_16_do",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2112,
@@ -1033,8 +1033,8 @@
    "routine": 112,
    "terminator": 255,
    "symbol": "turbo_scene_32_do",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2132,
@@ -1043,8 +1043,8 @@
    "routine": 113,
    "terminator": 255,
    "symbol": "turbo_scene_16_top",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2154,
@@ -1053,8 +1053,8 @@
    "routine": 114,
    "terminator": 255,
    "symbol": "turbo_scene_32_top",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2176,
@@ -1063,8 +1063,8 @@
    "routine": 115,
    "terminator": 255,
    "symbol": "turbo_scene_16_bottom",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2200,
@@ -1073,8 +1073,8 @@
    "routine": 116,
    "terminator": 255,
    "symbol": "turbo_scene_32_bottom",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2224,
@@ -1083,8 +1083,8 @@
    "routine": 117,
    "terminator": 255,
    "symbol": "turbo_scene_16_left",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2246,
@@ -1093,8 +1093,8 @@
    "routine": 118,
    "terminator": 255,
    "symbol": "turbo_scene_32_left",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2268,
@@ -1103,8 +1103,8 @@
    "routine": 119,
    "terminator": 255,
    "symbol": "turbo_scene_16_right",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2292,
@@ -1113,8 +1113,8 @@
    "routine": 120,
    "terminator": 255,
    "symbol": "turbo_scene_32_right",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2316,
@@ -1123,8 +1123,8 @@
    "routine": 123,
    "terminator": 255,
    "symbol": "turbo_scene_x",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2330,
@@ -1133,8 +1133,8 @@
    "routine": 124,
    "terminator": 255,
    "symbol": "turbo_scene_y",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2344,
@@ -1193,8 +1193,8 @@
    "routine": 138,
    "terminator": 255,
    "symbol": "turbo_workbench_open",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 2482,
@@ -1203,8 +1203,8 @@
    "routine": 139,
    "terminator": 255,
    "symbol": "turbo_scene_load",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2502,
@@ -1283,8 +1283,8 @@
    "routine": 147,
    "terminator": 255,
    "symbol": "turbo_icon_check",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_icons.cpp"
   },
   {
    "offset": 2674,
@@ -1293,8 +1293,8 @@
    "routine": 148,
    "terminator": 255,
    "symbol": "turbo_scene_icon_bank",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2696,
@@ -1323,8 +1323,8 @@
    "routine": 151,
    "terminator": 255,
    "symbol": "turbo_scene_palette",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2750,
@@ -1333,8 +1333,8 @@
    "routine": 152,
    "terminator": 255,
    "symbol": "turbo_scene_mask_palette",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2776,
@@ -1353,8 +1353,8 @@
    "routine": 154,
    "terminator": 255,
    "symbol": "turbo_scene_scan_x",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2818,
@@ -1363,8 +1363,8 @@
    "routine": 155,
    "terminator": 255,
    "symbol": "turbo_scene_scan_y",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2844,
@@ -1373,8 +1373,8 @@
    "routine": 156,
    "terminator": 255,
    "symbol": "turbo_scene_copy",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2876,
@@ -1383,8 +1383,8 @@
    "routine": 157,
    "terminator": 255,
    "symbol": "turbo_scene_fill",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2904,
@@ -1393,8 +1393,8 @@
    "routine": 160,
    "terminator": 255,
    "symbol": "turbo_scene_convert",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2926,
@@ -1403,8 +1403,8 @@
    "routine": 158,
    "terminator": 255,
    "symbol": "turbo_reserve_scene",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 2950,
@@ -1423,8 +1423,8 @@
    "routine": 161,
    "terminator": 255,
    "symbol": "turbo_scene_replace",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_scenes.cpp"
   },
   {
    "offset": 3006,
@@ -1433,8 +1433,8 @@
    "routine": 167,
    "terminator": 255,
    "symbol": "turbo_chip_largest",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3024,
@@ -1443,8 +1443,8 @@
    "routine": 168,
    "terminator": 255,
    "symbol": "turbo_fast_largest",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3042,
@@ -1473,8 +1473,8 @@
    "routine": 171,
    "terminator": 255,
    "symbol": "turbo_is_raw_key",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3102,
@@ -1483,8 +1483,8 @@
    "routine": 172,
    "terminator": 255,
    "symbol": "turbo_multi_bload",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3124,
@@ -1493,8 +1493,8 @@
    "routine": 173,
    "terminator": 255,
    "symbol": "turbo_multi_bl_error",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3144,
@@ -1503,8 +1503,8 @@
    "routine": 174,
    "terminator": 255,
    "symbol": "turbo_multi_bl_ended",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3164,
@@ -1513,8 +1513,8 @@
    "routine": 180,
    "terminator": 255,
    "symbol": "turbo_parse_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   },
   {
    "offset": 3184,
@@ -1533,8 +1533,8 @@
    "routine": 132,
    "terminator": 255,
    "symbol": "turbo_debug",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/turbo_system.cpp"
   }
  ],
  "hooks": [

@@ -214,16 +214,15 @@ part of these; the rest has to be derived from the disassembly.
 
 ## 9. Status
 
-Checked against the original libraries with `tests/run.py --reference` (the emulator runs them) and
-`tests/host_run.py` (the C++): `amcafpt`, `amcafraw`, `amcafmath`, `amcafstr`, `amcafbank`,
-`amcafstretch*`, `amcafjoy`, `amcafcolour`, `amcafblit`, `amcafcopy`, `amcafplot`, `amcafdraw`,
-`amcafdos`, `amcafdos2`, `amcafdos3`, `extmisc`, `turbomisc`; each
-records the original's results, the C++ reproduces them. Done: the Protracker player and all of its
-commands (AMCAF `Pt ...`), the integer, bit, memory, string and bank functions, the colour values and
-the parallel-port joysticks / second mouse of AMCAF, the integer, bit, memory and quick-maths
-functions of both (see
-`data/extensions/*.json`: `"status": "implemented"`). The rest still raises the extension's
-"not available" error.
+Every command of Turbo Plus V2.15 is C++, and every one of AMCAF V1.50beta4 but two, which still raise the
+extension's "not available" error: `Aga Detect` (nothing of AGA is supported) and `Trans Screen Dynamic` (it
+writes 68000 code for the program to run). `data/extensions/*.json` has them all, with the source of each.
+
+They are checked against the original libraries: `tests/run.py --reference` runs a listing with the original
+in the emulator and records what it gives, `tests/host_run.py` runs it with the C++, which has to give the
+same. The listings are `tests/amos/amcaf*`, `tests/amos/turbo*` and `extmisc`; `tests/host_only/turbofixes` has
+what the original gets wrong. Turbo Plus's own example programs and AMCAF's were looked at on the screen, as far
+as their data was there.
 
 **Where the C++ differs from the originals** (each one a case in which the original crashed the
 machine, read memory by accident, or cannot be reproduced):
@@ -246,6 +245,39 @@ machine, read memory by accident, or cannot be reproduced):
 - on the Amiga the C++ player ticks from the vertical blank, never from a CIA timer (the original
   libraries, which the Amiga uses, do use the CIA).
 
+AMCAF, further:
+- `Fcircle` and `Fellipse` leave out what the original writes by mistake in the two top rows of the screen;
+- `Mask Copy` with ten parameters works (error 23 in the original); `Convert Grey` always converts (the original
+  depends on what an earlier command left in a register);
+- `Launch` raises the extension's error on another host, `Reset Computer` ends AMOS there, `Set Ntsc` and
+  `Set Pal` do nothing there.
+
+Turbo Plus, further:
+- `Scene 16 Do` and `Scene 32 Do` show the right image in the first column where the scene goes round from its last
+  line to its first (the original shows the scene's very first one), and a scene narrower than half of the
+  view is repeated;
+- `Scene 16 Draw` and `Scene 32 Draw` with masked images do not need a `Scene View` before (the original has the
+  images' places from it), and `Scene 16 Restore` can have masked images (the original crashes);
+- a `Scene 32 Draw` that ends in an error does not keep the blitter (the original waits for it for ever at the next
+  one);
+- `Scene 32 Change` changes the whole number (the original its high byte only, as in the older scenes of bytes);
+- `Scene Scan Y` looks for another image with a number below 0, as `Scene Scan X` does;
+- `Scene Check` just after the last column and line is 0, and `Scene Change` there does nothing (the original reads
+  and writes behind the bank); `Scene Convert` into the bank it converts is an illegal function call;
+- `Scene Icon Bank` of a bank that cannot be used leaves the one there was;
+- the icon commands with an icon that is not there raise an error, `F 32 Icon` does not depend on the blitter's
+  being idle, `F 16Proc Icon` and `F 32Proc Icon` stop at the screen's borders;
+- `Build Static Block` with no table, or a block's number after its end, is an illegal function call, and so is
+  `F Put Static Block` of one that is not there;
+- the static blocks and the definitions of `Scene 16 Def` are freed at each start of a program (the original
+  raises "already set" in its second run);
+- `Multi Bload` loads at once, not beside the program, so `Multi Bl Ended` is always true; with a file that is not
+  there `Multi Bl Error` raises the error (the original crashes);
+- `Parse$` of an empty text or list gives the last parameter (the original crashes), and a word is whole after a
+  comma or a point with no space;
+- `Math Info` is 882 with a 68882 (the original says 881); on another host `Cpu Info` is 20;
+- `Debug` does nothing: it enters a debugger that has to be there.
+
 ## 10. Decisions needed
 
 1. **Approach**: A (ports, recommended) as the plan says. B (a 68000 interpreter for the
@@ -253,5 +285,5 @@ machine, read memory by accident, or cannot be reproduced):
 2. **Licence and permission** for bundling, and who asks the authors.
 3. **The originals**: where the `.Lib` files and manuals are. Without them phase 1 and the
    unit vectors still go ahead; the goldens wait.
-4. **Order**: the plan puts the Ghostlight set (phase 2) right after the plumbing. If other
+4. **Order** (done): the plan puts the Ghostlight set (phase 2) right after the plumbing. If other
    programs matter more, the commands they use go first.

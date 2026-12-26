@@ -292,9 +292,12 @@ void audio_start()
 
 Interrupt *handler;             // AMOS.library's
 uint16_t qualifier;             // the shifts and buttons down
+uint8_t last_key = 0xFE;        // the last code (at the start the keyboard's own: its keys all up)
 
 void send(uint8_t event_class, uint16_t code, int16_t x = 0, int16_t y = 0)
 {
+    if (event_class == IECLASS_RAWKEY)
+        last_key = uint8_t(code);
     if (!handler)
         return;
     static InputEvent &e = *guest_object<InputEvent>();
@@ -716,6 +719,8 @@ void audio_queue(const int16_t *samples, int count)
 
 namespace amos::host { void message(const char *); }
 namespace amos::hal {
+
+uint8_t last_raw_key() { return host::last_key; }
 bool clipboard_read(char *&text)
 {
     text = nullptr;

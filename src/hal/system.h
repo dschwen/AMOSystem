@@ -93,6 +93,9 @@ bool timer_start(void (*tick)(), uint32_t microseconds);
 void timer_change(uint32_t microseconds);
 void timer_stop();
 
+// The keyboard's last code, with 128 added when it was a key let go
+uint8_t last_raw_key();
+
 // The processor (exec's AttnFlags); the display's rate, 50 or 60 a second; the computer started again (another
 // host: AMOS ends)
 uint16_t processor();

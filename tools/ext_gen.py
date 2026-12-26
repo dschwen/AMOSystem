@@ -9,7 +9,7 @@ each command is called in C++, and whether it is implemented), this writes
                                   original), the routines' sizes (all 0: they are C++), the title
   src/tables/ext_NAME_glue.cpp    a glue entry for each command's routine and the cold start, and
                                   the list that binds them to the library's jump table
-  src/ext/NAME_stubs.cpp          the commands not implemented yet (they raise an AMOS error)
+  src/ext/NAME_stubs.cpp          the commands not implemented yet, if any (they raise an AMOS error)
   src/tables/generated/third_party.h, .../third_party_entries.inc, .../third_party_relocate.inc,
   and the labels of src/tables/labels.cpp/.h, tables.h, index.cpp between their markers
 
@@ -332,8 +332,12 @@ def generate(check=False, sync=True):
             sys.exit(f'{lib} is needed (the first time)')
         glue, glue_size, jumps_at, cmds, hooks = generate_glue(key, manifest)
         outputs[ROOT / f'src/tables/ext_{key}_glue.cpp'] = glue
-        outputs[ROOT / f'src/ext/{key}_stubs.cpp'] = generate_stubs(key, manifest, cmds)
         stub_file = f'src/ext/{key}_stubs.cpp'
+        if any(c['status'] == 'stub' for c in cmds):
+            outputs[ROOT / stub_file] = generate_stubs(key, manifest, cmds)
+        elif not check:                                     # (all of them are implemented)
+            (ROOT / stub_file).unlink(missing_ok=True)
+            (ROOT / f'src/runtime/bindings/ext_{key}_stubs.inc').unlink(missing_ok=True)
         for c in cmds:
             owners[c['symbol']] = stub_file if c['status'] == 'stub' else c['source']
             if c['status'] != 'stub' and not c['source']:

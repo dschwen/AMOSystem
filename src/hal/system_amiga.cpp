@@ -21,6 +21,11 @@ void release(void *memory, uint32_t size) { FreeMem(memory, size); }
 Task *find_task(const char *name) { return FindTask(name); }
 void signal(Task *task, uint32_t signals) { Signal(task, signals); }
 uint32_t exec_base();
+uint8_t last_raw_key()                              // (CIA A's serial register: inverted, the up bit the lowest)
+{
+    uint8_t code = uint8_t(~*reinterpret_cast<volatile uint8_t *>(0xBFEC01));
+    return uint8_t(code >> 1 | code << 7);
+}
 uint16_t processor() { return reinterpret_cast<struct ExecBase *>(exec_base())->AttnFlags; }
 void set_display_rate(int32_t hertz)
 {

@@ -25,14 +25,14 @@ SECTION_WRAPPED_RE = re.compile(r'^([^\s*][^\s]*)\n\s+0x([0-9a-fA-F]+)\s+0x([0-9
 
 
 def hunk_sections(mapfile):
-    """Names of the non-empty output sections, in hunk order."""
+    """Names of the non-empty output sections, in hunk order (the debugging information is not one)."""
     with open(mapfile, encoding='latin-1') as f:
         text = f.read()
     start = text.find('Linker script and memory map')
     text = text[start:] if start >= 0 else text
     found = [(m.start(), m.group(1), int(m.group(3), 16))
              for r in (SECTION_RE, SECTION_WRAPPED_RE) for m in r.finditer(text)]
-    return [name for _, name, size in sorted(found) if size > 0 and not name.startswith('/')]
+    return [name for _, name, size in sorted(found) if size > 0 and not name.startswith(('/', '.debug_'))]
 
 
 def main():

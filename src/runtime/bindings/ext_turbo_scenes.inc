@@ -29,29 +29,7 @@ using namespace ::amos::music;
 using namespace ::amos::verif;
 using namespace ::amos::w;
 extern "C" {
-uint64_t amos_typed_turbo_build_static_block(const uint32_t* words) { return typed_library_call<&turbo_build_static_block, 0, 0>(words); }
-uint64_t amos_typed_turbo_chip_largest(const uint32_t* words) { return typed_library_call<&turbo_chip_largest, 0, 4>(words); }
-uint64_t amos_typed_turbo_cpu_info(const uint32_t* words) { return typed_library_call<&turbo_cpu_info, 0, 4>(words); }
-uint64_t amos_typed_turbo_debug(const uint32_t* words) { return typed_library_call<&turbo_debug, 0, 0>(words); }
-uint64_t amos_typed_turbo_f_16_icon(const uint32_t* words) { return typed_library_call<&turbo_f_16_icon, 3, 0>(words); }
-uint64_t amos_typed_turbo_f_16proc_icon(const uint32_t* words) { return typed_library_call<&turbo_f_16proc_icon, 3, 0>(words); }
-uint64_t amos_typed_turbo_f_32_icon(const uint32_t* words) { return typed_library_call<&turbo_f_32_icon, 3, 0>(words); }
-uint64_t amos_typed_turbo_f_32proc_icon(const uint32_t* words) { return typed_library_call<&turbo_f_32proc_icon, 3, 0>(words); }
-uint64_t amos_typed_turbo_f_paste_icon(const uint32_t* words) { return typed_library_call<&turbo_f_paste_icon, 3, 0>(words); }
-uint64_t amos_typed_turbo_f_put_block(const uint32_t* words) { return typed_library_call<&turbo_f_put_block, 3, 0>(words); }
-uint64_t amos_typed_turbo_f_put_static_block(const uint32_t* words) { return typed_library_call<&turbo_f_put_static_block, 3, 0>(words); }
-uint64_t amos_typed_turbo_fast_largest(const uint32_t* words) { return typed_library_call<&turbo_fast_largest, 0, 4>(words); }
-uint64_t amos_typed_turbo_icon_check(const uint32_t* words) { return typed_library_call<&turbo_icon_check, 1, 4>(words); }
-uint64_t amos_typed_turbo_is_raw_key(const uint32_t* words) { return typed_library_call<&turbo_is_raw_key, 0, 4>(words); }
-uint64_t amos_typed_turbo_math_info(const uint32_t* words) { return typed_library_call<&turbo_math_info, 0, 4>(words); }
-uint64_t amos_typed_turbo_multi_bl_ended(const uint32_t* words) { return typed_library_call<&turbo_multi_bl_ended, 0, 4>(words); }
-uint64_t amos_typed_turbo_multi_bl_error(const uint32_t* words) { return typed_library_call<&turbo_multi_bl_error, 0, 0>(words); }
-uint64_t amos_typed_turbo_multi_bload(const uint32_t* words) { return typed_library_call<&turbo_multi_bload, 3, 0>(words); }
-uint64_t amos_typed_turbo_parse_s(const uint32_t* words) { return typed_library_call<&turbo_parse_s, 4, 4>(words); }
-uint64_t amos_typed_turbo_planes_icon(const uint32_t* words) { return typed_library_call<&turbo_planes_icon, 1, 4>(words); }
-uint64_t amos_typed_turbo_raw_key(const uint32_t* words) { return typed_library_call<&turbo_raw_key, 1, 4>(words); }
 uint64_t amos_typed_turbo_reserve_scene(const uint32_t* words) { return typed_library_call<&turbo_reserve_scene, 3, 0>(words); }
-uint64_t amos_typed_turbo_reserve_static_block(const uint32_t* words) { return typed_library_call<&turbo_reserve_static_block, 1, 0>(words); }
 uint64_t amos_typed_turbo_scene_16_bottom(const uint32_t* words) { return typed_library_call<&turbo_scene_16_bottom, 2, 0>(words); }
 uint64_t amos_typed_turbo_scene_16_change(const uint32_t* words) { return typed_library_call<&turbo_scene_16_change, 3, 0>(words); }
 uint64_t amos_typed_turbo_scene_16_check(const uint32_t* words) { return typed_library_call<&turbo_scene_16_check, 2, 4>(words); }
@@ -88,9 +66,5 @@ uint64_t amos_typed_turbo_scene_scan_x(const uint32_t* words) { return typed_lib
 uint64_t amos_typed_turbo_scene_scan_y(const uint32_t* words) { return typed_library_call<&turbo_scene_scan_y, 4, 4>(words); }
 uint64_t amos_typed_turbo_scene_x(const uint32_t* words) { return typed_library_call<&turbo_scene_x, 0, 4>(words); }
 uint64_t amos_typed_turbo_scene_y(const uint32_t* words) { return typed_library_call<&turbo_scene_y, 0, 4>(words); }
-uint64_t amos_typed_turbo_static_block_erase(const uint32_t* words) { return typed_library_call<&turbo_static_block_erase, 0, 0>(words); }
-uint64_t amos_typed_turbo_workbench_open(const uint32_t* words) { return typed_library_call<&turbo_workbench_open, 0, 0>(words); }
-uint64_t amos_typed_turbo_x_icon(const uint32_t* words) { return typed_library_call<&turbo_x_icon, 1, 4>(words); }
-uint64_t amos_typed_turbo_y_icon(const uint32_t* words) { return typed_library_call<&turbo_y_icon, 1, 4>(words); }
 }
 }
