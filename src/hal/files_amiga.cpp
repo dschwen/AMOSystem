@@ -83,7 +83,7 @@ bool set_protection(const char *name, int32_t bits) { return SetProtection(name,
 bool set_comment(const char *name, const char *comment) { return SetComment(name, comment); }
 bool set_file_date(const char *name, int32_t days, int32_t minutes, int32_t ticks)
 {
-    DateStamp stamp = {days, minutes, ticks};
+    struct DateStamp stamp = {days, minutes, ticks};
     return SetFileDate(name, &stamp);
 }
 DirLock create_dir(const char *name) { return DirLock(CreateDir(name)); }
