@@ -20,11 +20,12 @@ void release(void *memory, uint32_t size) { FreeMem(memory, size); }
 
 Task *find_task(const char *name) { return FindTask(name); }
 void signal(Task *task, uint32_t signals) { Signal(task, signals); }
-uint16_t processor() { return amos::ptr<struct ExecBase>(exec_base())->AttnFlags; }
+uint32_t exec_base();
+uint16_t processor() { return reinterpret_cast<struct ExecBase *>(exec_base())->AttnFlags; }
 void set_display_rate(int32_t hertz)
 {
     *reinterpret_cast<volatile uint16_t *>(0xDFF1DC) = hertz == 60 ? 0 : 0x20;
-    amos::ptr<struct ExecBase>(exec_base())->VBlankFrequency = UBYTE(hertz);
+    reinterpret_cast<struct ExecBase *>(exec_base())->VBlankFrequency = UBYTE(hertz);
 }
 void reset_computer() { ColdReboot(); }
 uint32_t exec_base() { return *reinterpret_cast<const uint32_t *>(4); }

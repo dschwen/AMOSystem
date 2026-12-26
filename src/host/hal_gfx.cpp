@@ -365,6 +365,7 @@ Glyph glyph(const TextFont *f, uint8_t c)
         g.space = static_cast<const WORD *>(f->tf_CharSpace)[i];
     if (f->tf_CharKern)
         g.kern = static_cast<const WORD *>(f->tf_CharKern)[i];
+    g.space += g.kern;              // (a character's advance is both)
     return g;
 }
 
