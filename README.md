@@ -236,6 +236,10 @@ does not do as the Amiga does.
 a folder that runs on its own wherever it is put: the launcher `mygame`,
 `bin/amos-player`, the system files (2MB), and the program with the files of
 `DATA` (its current folder: what it loads by name).
+The extensions its programs use are checked first (every command must be one of
+the extension in that slot) and written into the bundle's `mygame.amos.conf`, so
+the player's own settings cannot change them. For a program made with other
+slots than the usual ones: `EXTENSIONS="20=AMOSPro_AMCAF.Lib"`.
 
 ## Testing
 

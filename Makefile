@@ -340,11 +340,13 @@ clean:
 	rm -rf $(BUILD)
 
 # A game for this computer: make game GAME=prog.AMOS [DATA=directory]
-# [NAME=name] makes build/game/NAME, which runs on its own wherever it is
+# [NAME=name] [EXTENSIONS="SLOT=FILE ..."] makes build/game/NAME, which runs on its own wherever it is
 # put: NAME (the launcher), bin/amos-player (AMOS run only: no editor, no
 # direct mode, it stops when the program does), share/amos/AMOS (the
 # system files, without the examples and tools), share/amos/game (the
-# program, and the files of DATA it loads: its START: and current folder)
+# program, and the files of DATA it loads: its START: and current folder).
+# The extensions its programs use are checked and written into its settings
+# (NAME.amos.conf: tools/game_extensions.py)
 NAME ?= $(basename $(notdir $(GAME)))
 GAMEDIR := $(BUILD)/game/$(NAME)
 game: host-release dist
@@ -358,6 +360,9 @@ game: host-release dist
 	cp -a $(DIST)/AMOSPro_Interpreter_Config $(GAMEDIR)/share/amos/AMOS/
 	cp "$(GAME)" $(GAMEDIR)/share/amos/game/$(NAME).AMOS
 	$(if $(DATA),cp -a "$(DATA)"/. $(GAMEDIR)/share/amos/game/)
+	$(PYTHON) tools/game_extensions.py $(GAMEDIR)/share/amos/game "$(NAME)" --config $(DIST)/AMOSPro_Interpreter_Config \
+		--profile "$(basename $(GAME)).amos.conf" $(EXTENSIONS) \
+		|| { rm -rf $(GAMEDIR); exit 1; }
 	printf '#!/bin/sh\n# $(NAME): an AMOS program, run by AMOS'"'"'s player\nhere=$$(dirname "$$(readlink -f "$$0")")\ncd "$$here/share/amos/game" && exec "$$here/bin/amos-player" "$$here/share/amos/game/$(NAME).AMOS" "$$@"\n' > $(GAMEDIR)/$(NAME)
 	chmod 755 $(GAMEDIR)/$(NAME)
 	@echo "made $(GAMEDIR): run $(GAMEDIR)/$(NAME)"

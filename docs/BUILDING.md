@@ -33,7 +33,11 @@ an error, which is told (the message from the editor's configuration) and
 gives the exit status 1. `make game` makes a folder that runs on its own
 wherever it is put: `NAME` (the launcher), `bin/amos-player`,
 `share/amos/AMOS` (APSystem and the interpreter's configuration, 2MB),
-`share/amos/game` (the program and the files of `DATA`). Text files that
+`share/amos/game` (the program and the files of `DATA`). `tools/game_extensions.py`
+reads the extension commands in the tokens of its programs (a slot and an
+offset, nothing more), checks them against the extensions' tables and pins the
+slots in `NAME.amos.conf`, with a warning for each command not implemented yet;
+a program that does not fit its extensions stops `make game`. Text files that
 `Line Input #` reads need AMOS's line ends, CR LF, as on the Amiga.
 
 The installed `amos` (`PREFIX/bin/amos`, the AMOS tree in `PREFIX/share/amos/AMOS`)
