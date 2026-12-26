@@ -37,110 +37,149 @@ template <typename T> T *low_new()
 }
 template <typename T> void low_delete(T *p) { hal::release(p, sizeof(T)); }
 
-// ---- clipping ----------------------------------------------------------------
+// ---- the raster ----------------------------------------------------------------
 
-struct Clip {
-    int x0, y0, x1, y1;     // inclusive
+// What becomes of a bitplane's bits: (d & keep) ^ flip. Each bit takes one of two effects, by its source's
+// bit: all of the draw modes, the patterns and the blitter's functions of source and destination are that
+struct Effect {
+    uint64_t keep, flip;
 };
+constexpr Effect Leave = {~uint64_t(0), 0}, Invert = {~uint64_t(0), ~uint64_t(0)};
+constexpr Effect to_bit(bool set) { return {0, set ? ~uint64_t(0) : 0}; }
 
-// The rectangles a RastPort draws into, in bitmap coordinates (one: the
-// layer's ClipRect, which install_clip_region sets as layers.library builds
-// it, and AMOS then changes, Ec_SetClip); the origin of its coordinates
-int clips(const RastPort *rp, Clip *out, int &ox, int &oy)
+uint64_t load_bits(const uint8_t *p, int bytes)
 {
-    const BitMap *bm = rp->BitMap;
-    ox = oy = 0;
-    Clip all = {0, 0, bm->BytesPerRow * 8 - 1, bm->Rows - 1};
-    const Layer *l = rp->Layer;
-    if (!l) {
-        out[0] = all;
-        return 1;
-    }
-    ox = l->bounds.MinX;
-    oy = l->bounds.MinY;
-    Clip lb = {l->bounds.MinX, l->bounds.MinY, l->bounds.MaxX, l->bounds.MaxY};
-    auto meet = [](Clip a, Clip b) {
-        return Clip{a.x0 > b.x0 ? a.x0 : b.x0, a.y0 > b.y0 ? a.y0 : b.y0, a.x1 < b.x1 ? a.x1 : b.x1,
-                    a.y1 < b.y1 ? a.y1 : b.y1};
-    };
-    lb = meet(lb, all);
-    if (const ClipRect *cr = l->ClipRect)
-        lb = meet(lb, Clip{cr->bounds.MinX, cr->bounds.MinY, cr->bounds.MaxX, cr->bounds.MaxY});
-    if (lb.x0 > lb.x1 || lb.y0 > lb.y1)
-        return 0;
-    out[0] = lb;
-    return 1;
+    uint64_t v = 0;
+    memcpy(&v, p, size_t(bytes));
+    return __builtin_bswap64(v);
+}
+void store_bits(uint8_t *p, int bytes, uint64_t v)
+{
+    v = __builtin_bswap64(v);
+    memcpy(p, &v, size_t(bytes));
 }
 
-// ---- pixels ------------------------------------------------------------------
-
-struct Painter {
-    RastPort *rp;
-    Clip clip[1];
-    int n, ox, oy;
-
-    explicit Painter(RastPort *r) : rp(r) { n = clips(r, clip, ox, oy); }
-
-    bool inside(int x, int y) const
-    {
-        for (int i = 0; i < n; i++)
-            if (x >= clip[i].x0 && x <= clip[i].x1 && y >= clip[i].y0 && y <= clip[i].y1)
-                return true;
-        return false;
+// 64 bits from the bit `at` of a line of so many bytes (0 outside of it)
+uint64_t bits_at(const uint8_t *row, int bytes, int at)
+{
+    int first = at >> 3, shift = at & 7;
+    if (first >= 0 && first + 9 <= bytes) {
+        uint64_t v = load_bits(row + first, 8);
+        return shift ? v << shift | row[first + 8] >> (8 - shift) : v;
     }
+    uint64_t v = 0;
+    for (int i = 0; i < 9; i++) {
+        uint64_t b = first + i >= 0 && first + i < bytes ? row[first + i] : 0;
+        v |= i < 8 ? b << (56 - 8 * i) << shift : b >> (8 - shift);
+    }
+    return v;
+}
 
-    // a pixel of colour pen (bitmap coordinates), the mask and the mode
-    // (complement: the planes of the mask inverted)
-    void put(int x, int y, uint32_t pen, bool complement) const
+uint64_t all_bits(int) { return ~uint64_t(0); }
+
+// A plane's bits x0 to x1 (exclusive) of a line, 64 at a time: source and cover give the 64 bits from a
+// position (a multiple of 8); where cover is 0 the plane is left as it is. from_right: for a source in the
+// same line further left
+template <typename Source, typename Cover>
+void raster(uint8_t *row, int x0, int x1, Effect off, Effect on, Source source, Cover cover, bool from_right = false)
+{
+    if (x0 >= x1)
+        return;
+    int first = x0 >> 3, bytes = ((x1 - 1) >> 3) - first + 1, chunks = (bytes + 7) / 8;
+    for (int i = 0; i < chunks; i++) {
+        int chunk = from_right ? chunks - 1 - i : i;
+        int at = first + 8 * chunk, x = at * 8, n = bytes - 8 * chunk;
+        uint64_t mask = cover(x);
+        if (x < x0)
+            mask &= ~uint64_t(0) >> (x0 - x);
+        if (x + 64 > x1)
+            mask &= ~uint64_t(0) << (x + 64 - x1);
+        auto put = [&](int size) {
+            uint64_t d = load_bits(row + at, size), s = source(x);
+            uint64_t keep = (on.keep & s) | (off.keep & ~s), flip = (on.flip & s) | (off.flip & ~s);
+            store_bits(row + at, size, (((d & keep) ^ flip) & mask) | (d & ~mask));
+        };
+        if (n >= 8)
+            put(8);
+        else
+            put(n);
+    }
+}
+
+// ---- drawing in a RastPort -----------------------------------------------------
+
+// Where and how a RastPort draws, in bitmap coordinates: its clipping rectangle (the layer's ClipRect, which
+// install_clip_region sets as layers.library builds it, and AMOS then changes, Ec_SetClip), the origin of
+// its coordinates, and each plane's effects of the pens and the mode
+struct Painter {
+    int x0, y0, x1, y1;         // x1 and y1 exclusive
+    int ox = 0, oy = 0;
+    const BitMap *bm;
+    int planes = 0;             // those drawn into
+    struct Plane {
+        uint8_t *bits;
+        int number;
+        Effect effect[2];       // of a clear and of a set bit of a pattern or a glyph
+    } plane[8];
+    bool inverse;               // INVERSVID: the pattern or the glyph inverted
+
+    explicit Painter(const RastPort *rp) : x0(0), y0(0), bm(rp->BitMap)
     {
-        if (!inside(x, y))
-            return;
-        const BitMap *bm = rp->BitMap;
-        uint8_t bit = uint8_t(0x80 >> (x & 7));
-        uint32_t at = uint32_t(y) * bm->BytesPerRow + uint32_t(x >> 3);
-        for (int p = 0; p < bm->Depth; p++) {
+        x1 = bm->BytesPerRow * 8;
+        y1 = bm->Rows;
+        auto meet = [this](const Rectangle &r) {
+            x0 = r.MinX > x0 ? r.MinX : x0;
+            y0 = r.MinY > y0 ? r.MinY : y0;
+            x1 = r.MaxX + 1 < x1 ? r.MaxX + 1 : x1;
+            y1 = r.MaxY + 1 < y1 ? r.MaxY + 1 : y1;
+        };
+        if (const Layer *l = rp->Layer) {
+            ox = l->bounds.MinX;
+            oy = l->bounds.MinY;
+            meet(l->bounds);
+            if (l->ClipRect)
+                meet(l->ClipRect->bounds);
+        }
+        uint8_t mode = uint8_t(rp->DrawMode);
+        inverse = mode & INVERSVID;
+        for (int p = 0; p < bm->Depth && p < 8; p++) {
             if (!(rp->Mask & (1 << p)) || !bm->Planes[p])
                 continue;
-            uint8_t &b = bm->Planes[p][at];
-            if (complement)
-                b ^= bit;
-            else if (pen & (1 << p))
-                b |= bit;
-            else
-                b &= uint8_t(~bit);
+            Plane &to = plane[planes++];
+            to.bits = bm->Planes[p];
+            to.number = p;
+            to.effect[1] = mode & COMPLEMENT ? Invert : to_bit(rp->FgPen >> p & 1);
+            to.effect[0] = !(mode & COMPLEMENT) && (mode & JAM2) ? to_bit(rp->BgPen >> p & 1) : Leave;
         }
     }
 
-    int get(int x, int y) const
-    {
-        const BitMap *bm = rp->BitMap;
-        if (x < 0 || y < 0 || x >= bm->BytesPerRow * 8 || y >= bm->Rows)
-            return -1;
-        uint8_t bit = uint8_t(0x80 >> (x & 7));
-        uint32_t at = uint32_t(y) * bm->BytesPerRow + uint32_t(x >> 3);
-        int pen = 0;
-        for (int p = 0; p < bm->Depth; p++)
-            if (bm->Planes[p] && (bm->Planes[p][at] & bit))
-                pen |= 1 << p;
-        return pen;
-    }
-
-    // a pixel drawn with the RastPort's mode: on (a set bit of a pattern or
-    // a glyph) or off
+    // a pixel (RastPort coordinates) for a set or a clear bit
     void dot(int x, int y, bool on) const
     {
-        uint8_t mode = uint8_t(rp->DrawMode);
-        if (mode & INVERSVID)
-            on = !on;
-        if (mode & COMPLEMENT) {
-            if (on)
-                put(x, y, 0, true);
+        x += ox;
+        y += oy;
+        if (x < x0 || x >= x1 || y < y0 || y >= y1)
             return;
+        uint8_t bit = uint8_t(0x80 >> (x & 7));
+        uint32_t at = uint32_t(y) * bm->BytesPerRow + uint32_t(x >> 3);
+        for (int i = 0; i < planes; i++) {
+            const Effect &e = plane[i].effect[on != inverse];
+            uint8_t &b = plane[i].bits[at];
+            b = uint8_t((b & ~bit) | (((b & uint8_t(e.keep)) ^ uint8_t(e.flip)) & bit));
         }
-        if (on)
-            put(x, y, uint8_t(rp->FgPen), false);
-        else if (mode & JAM2)
-            put(x, y, uint8_t(rp->BgPen), false);
+    }
+
+    // the pixels from to to (exclusive) of a line (bitmap coordinates), by the bits of source(plane)(x)
+    template <typename Source, typename Cover>
+    void run(int from, int to, int y, Source source, Cover cover) const
+    {
+        if (y < y0 || y >= y1)
+            return;
+        from = from < x0 ? x0 : from;
+        to = to > x1 ? x1 : to;
+        for (int i = 0; i < planes; i++)
+            raster(plane[i].bits + uint32_t(y) * bm->BytesPerRow, from, to, plane[i].effect[0], plane[i].effect[1],
+                   source(plane[i].number), cover);
     }
 };
 
@@ -184,81 +223,55 @@ void line(RastPort *rp, int x0, int y0, int x1, int y1)
     bool first = (rp->Flags & FRST_DOT) || !(rp->DrawMode & COMPLEMENT);
     line_dots(x0, y0, x1, y1, [&](int i, int x, int y) {
         if (i || first)
-            p.dot(x + p.ox, y + p.oy, pattern >> ((count - i) & 15) & 1);
+            p.dot(x, y, pattern >> ((count - i) & 15) & 1);
     });
     int dx = abs(x1 - x0), dy = abs(y1 - y0);
     rp->linpatcnt = int8_t(rp->linpatcnt - (dx > dy ? dx : dy));
     rp->Flags &= ~FRST_DOT;
 }
 
-// A horizontal span filled with the area pattern
-void span(const Painter &p, int x0, int x1, int y)
+// The pixels from to to (exclusive) of a line (bitmap coordinates) where cover is set, with the area pattern
+template <typename Cover> void area(const Painter &p, const RastPort *rp, int from, int to, int y, Cover cover)
 {
-    RastPort *rp = p.rp;
-    if (x0 > x1) {
-        int t = x0;
-        x0 = x1;
-        x1 = t;
-    }
-    const UWORD *pattern = rp->AreaPtrn;
-    int size = rp->AreaPtSz;
-    bool multi = size < 0;
-    int rows = 1 << (size < 0 ? -size : size);
-    for (int x = x0; x <= x1; x++) {
-        int bx = x + p.ox, by = y + p.oy;
-        if (!pattern) {
-            p.dot(bx, by, true);
-            continue;
+    const uint8_t *pattern = reinterpret_cast<const uint8_t *>(rp->AreaPtrn);
+    // (a pattern of colours: a pattern per plane, each plane's bit the pens' (the blitter's minterm, the pens
+    // 255 and 0 for the pattern's own colours); JAM1 leaves the planes where it is 0, INVERSVID does nothing)
+    bool colours = pattern && rp->AreaPtSz < 0;
+    int rows = 1 << (rp->AreaPtSz < 0 ? -rp->AreaPtSz : rp->AreaPtSz);
+    p.run(from, to, y, [&](int plane) {
+        uint16_t w = 0xFFFF;
+        if (pattern) {                      // (in AMOS's memory: big-endian)
+            const uint8_t *row = pattern + 2 * ((colours ? plane * rows : 0) + (y & (rows - 1)));
+            w = uint16_t(row[0] << 8 | row[1]);
         }
-        // (the patterns are in AMOS's memory: big-endian)
-        const uint8_t *row = reinterpret_cast<const uint8_t *>(pattern) + 2 * ((by & (rows - 1)));
-        uint16_t w = uint16_t(row[0] << 8 | row[1]);
-        bool on = w & (0x8000 >> (bx & 15));
-        if (!multi) {
-            p.dot(bx, by, on);
-            continue;
-        }
-        // a pattern of colours: a pattern per plane, each plane's bit the
-        // pens' (the blitter's minterm, the pens 255 and 0 for the
-        // pattern's own colours); JAM1 leaves the planes where it is 0
-        const BitMap *bm = rp->BitMap;
-        if (!p.inside(bx, by))
-            continue;
-        uint8_t bit = uint8_t(0x80 >> (bx & 7));
-        uint32_t at = uint32_t(by) * bm->BytesPerRow + uint32_t(bx >> 3);
-        for (int pl = 0; pl < bm->Depth; pl++) {
-            if (!(rp->Mask & (1 << pl)) || !bm->Planes[pl])
-                continue;
-            const uint8_t *r = reinterpret_cast<const uint8_t *>(pattern) + 2 * (pl * rows + (by & (rows - 1)));
-            bool set = uint16_t(r[0] << 8 | r[1]) & (0x8000 >> (bx & 15));
-            uint8_t &b = bm->Planes[pl][at];
-            if (rp->DrawMode & COMPLEMENT) {
-                if (set)
-                    b ^= bit;
-                continue;
-            }
-            if (!set && !(rp->DrawMode & JAM2))
-                continue;
-            if (((set ? rp->FgPen : rp->BgPen) >> pl) & 1)
-                b |= bit;
-            else
-                b &= uint8_t(~bit);
-        }
-    }
+        if (p.inverse && !colours)
+            w = uint16_t(~w);
+        uint64_t even = w * uint64_t(0x0001000100010001), odd = even << 8 | even >> 56;
+        return [even, odd](int x) { return x & 8 ? odd : even; };
+    }, cover);
 }
 
 void fill_rect(RastPort *rp, int x0, int y0, int x1, int y1)
 {
     Painter p(rp);
-    for (int y = y0; y <= y1; y++)
-        span(p, x0, x1, y);
+    if (x0 > x1) {
+        int t = x0;
+        x0 = x1;
+        x1 = t;
+    }
+    x0 += p.ox;
+    x1 += p.ox + 1;
+    y0 += p.oy;
+    y1 += p.oy + 1;
+    for (int y = y0 < p.y0 ? p.y0 : y0; y < y1 && y < p.y1; y++)
+        area(p, rp, x0, x1, y, all_bits);
 }
 
 // A polygon filled as AreaEnd does it with the blitter (measured on
 // Kickstart 3.1): its edges drawn in their direction, one dot a line, all
 // but the lowest, exclusive-or into a mask; the mask filled inclusively
-// from the right (between pairs of dots, their own included); the edges'
-// dots added; the mask drawn with the area pattern
+// from the right (between pairs of dots, their own included: the parity of
+// the dots so far); the edges' dots added; the mask drawn with the area pattern
 void fill_polygon(RastPort *rp, const int *xs, const int *ys, int n)
 {
     if (n < 2)
@@ -270,48 +283,41 @@ void fill_polygon(RastPort *rp, const int *xs, const int *ys, int n)
         y0 = ys[i] < y0 ? ys[i] : y0;
         y1 = ys[i] > y1 ? ys[i] : y1;
     }
-    int w = x1 - x0 + 1, h = y1 - y0 + 1;
-    uint8_t *mask = static_cast<uint8_t *>(calloc(size_t(w) * size_t(h), 1));
-    uint8_t *edges = static_cast<uint8_t *>(calloc(size_t(w) * size_t(h), 1));
-    if (!mask || !edges) {
-        free(mask);
-        free(edges);
+    // (the mask's lines, then the dots': a bit for each pixel, a line's in 64s)
+    int h = y1 - y0 + 1, bytes = ((x1 - x0) / 64 + 1) * 8;
+    uint8_t *mask = static_cast<uint8_t *>(calloc(size_t(bytes) * size_t(h), 2));
+    if (!mask)
         return;
-    }
+    uint8_t *edges = mask + size_t(bytes) * size_t(h);
     for (int i = 0; i < n; i++) {
         int ax = xs[i], ay = ys[i], bx = xs[(i + 1) % n], by = ys[(i + 1) % n];
         int low = ay > by ? ay : by, last_y = INT32_MIN;
         line_dots(ax, ay, bx, by, [&](int, int x, int y) {
-            edges[(y - y0) * w + (x - x0)] = 1;
+            size_t at = size_t(y - y0) * size_t(bytes) + size_t((x - x0) >> 3);
+            uint8_t bit = uint8_t(0x80 >> ((x - x0) & 7));
+            edges[at] |= bit;
             if (ay == by || y == low || y == last_y)
                 return;
             last_y = y;
-            mask[(y - y0) * w + (x - x0)] ^= 1;
+            mask[at] ^= bit;
         });
     }
-    for (int y = 0; y < h; y++) {
-        uint8_t *row = mask + y * w;
-        bool carry = false;
-        for (int x = w - 1; x >= 0; x--) {
-            bool in = row[x];
-            row[x] = in || carry || edges[y * w + x];
-            carry ^= in;
-        }
-    }
     Painter p(rp);
-    for (int y = 0; y < h; y++)
-        for (int x = 0; x < w;) {
-            if (!mask[y * w + x]) {
-                x++;
-                continue;
-            }
-            int from = x;
-            while (x < w && mask[y * w + x])
-                x++;
-            span(p, x0 + from, x0 + x - 1, y0 + y);
+    int left = x0 + p.ox;
+    for (int y = 0; y < h; y++) {
+        uint8_t *row = mask + size_t(y) * size_t(bytes), *dots = edges + size_t(y) * size_t(bytes);
+        uint64_t carry = 0;
+        for (int at = bytes - 8; at >= 0; at -= 8) {
+            uint64_t in = load_bits(row + at, 8), parity = in;
+            for (int shift = 1; shift < 64; shift *= 2)
+                parity ^= parity << shift;
+            parity ^= carry;
+            carry = 0 - (parity >> 63);
+            store_bits(row + at, 8, in | parity | load_bits(dots + at, 8));
         }
+        area(p, rp, left, x1 + p.ox + 1, y0 + y + p.oy, [&](int x) { return bits_at(row, bytes, x - left); });
+    }
     free(mask);
-    free(edges);
 }
 
 // ---- text ----------------------------------------------------------------------
@@ -357,40 +363,35 @@ void draw_text(RastPort *rp, const uint8_t *s, uint32_t n)
     int ysize = f->tf_YSize, baseline = f->tf_Baseline;
     auto shear = [&](int row) { return italic ? (baseline - row) >> 1 : 0; };
     int left = -shear(ysize - 1) > 0 ? -shear(ysize - 1) : 0, right = shear(0) > 0 ? shear(0) : 0;
-    int cells = width + smear + 16;
-    uint8_t *bits = static_cast<uint8_t *>(calloc(size_t(cells), 1));
+    int cells = width + smear + 16, bytes = (cells + 7) >> 3;
+    uint8_t *bits = cells > 0 ? static_cast<uint8_t *>(malloc(size_t(bytes))) : nullptr;
     if (!bits)
         return;
-    int x0 = rp->cp_x, top = rp->cp_y - baseline;
+    int x0 = rp->cp_x + p.ox, top = rp->cp_y - baseline + p.oy;
     for (int row = 0; row < ysize; row++) {
-        memset(bits, 0, size_t(cells));
+        memset(bits, 0, size_t(bytes));
         const uint8_t *line = data + row * f->tf_Modulo;
         int x = 0;
         for (uint32_t i = 0; i < n; i++) {
             Glyph g = glyph(f, s[i]);
-            for (int col = 0; col < g.width; col++) {
-                int b = g.offset + col, at = x + g.kern + col;
-                if (at >= 0 && at < cells && (line[b >> 3] & (0x80 >> (b & 7))))
-                    bits[at] = 1;
-            }
+            int at = x + g.kern, end = at + g.width;
+            raster(bits, at < 0 ? 0 : at, end > cells ? cells : end, Leave, to_bit(true),
+                   [&](int from) { return bits_at(line, f->tf_Modulo, g.offset + from - at); }, all_bits);
             x += g.space + rp->TxSpacing;
         }
         for (int k = 0; k < smear; k++)
-            for (int at = cells - 1; at > 0; at--)
-                bits[at] |= bits[at - 1];
+            for (int at = bytes - 1; at >= 0; at--)
+                bits[at] |= uint8_t(bits[at] >> 1 | (at ? bits[at - 1] << 7 : 0));
         if (underlined && row == baseline + 1)
-            memset(bits, 1, size_t(width + smear));
-        int shift = shear(row);
-        for (int at = -left; at < width + smear + right; at++) {
-            int from = at - shift;
-            bool on = from >= 0 && from < cells && bits[from];
-            // JAM2 fills the box, JAM1 only the glyphs
-            if (on || (rp->DrawMode & (JAM2 | INVERSVID)))
-                p.dot(x0 + at + p.ox, top + row + p.oy, on);
-        }
+            raster(bits, 0, width + smear, Leave, to_bit(true), all_bits, all_bits);
+        // (JAM2 fills the box, JAM1 only the glyphs: the mode's effect of a clear bit)
+        int from = x0 + shear(row);
+        p.run(x0 - left, x0 + width + smear + right, top + row, [&](int) {
+            return [&](int at) { return bits_at(bits, bytes, at - from) ^ (p.inverse ? ~uint64_t(0) : 0); };
+        }, all_bits);
     }
     free(bits);
-    rp->cp_x = int16_t(x0 + width);
+    rp->cp_x = int16_t(rp->cp_x + width);
 }
 
 } // namespace
@@ -439,13 +440,13 @@ void draw_ellipse(RastPort *rp, int32_t cx, int32_t cy, int32_t a, int32_t b)
 {
     Painter p(rp);
     auto plot4 = [&](int x, int y) {
-        p.dot(cx + x + p.ox, cy + y + p.oy, true);
+        p.dot(cx + x, cy + y, true);
         if (x)
-            p.dot(cx - x + p.ox, cy + y + p.oy, true);
+            p.dot(cx - x, cy + y, true);
         if (y) {
-            p.dot(cx + x + p.ox, cy - y + p.oy, true);
+            p.dot(cx + x, cy - y, true);
             if (x)
-                p.dot(cx - x + p.ox, cy - y + p.oy, true);
+                p.dot(cx - x, cy - y, true);
         }
     };
     if (a <= 0 || b <= 0) {
@@ -499,13 +500,24 @@ void rect_fill(RastPort *rp, int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 void write_pixel(RastPort *rp, int32_t x, int32_t y)
 {
     Painter p(rp);
-    p.dot(x + p.ox, y + p.oy, true);
+    p.dot(x, y, true);
 }
 
 int32_t read_pixel(RastPort *rp, int32_t x, int32_t y)
 {
-    Painter p(rp);
-    return p.get(x + p.ox, y + p.oy);
+    const BitMap *bm = rp->BitMap;
+    if (rp->Layer) {
+        x += rp->Layer->bounds.MinX;
+        y += rp->Layer->bounds.MinY;
+    }
+    if (x < 0 || y < 0 || x >= bm->BytesPerRow * 8 || y >= bm->Rows)
+        return -1;
+    uint32_t at = uint32_t(y) * bm->BytesPerRow + uint32_t(x >> 3);
+    int pen = 0;
+    for (int p = 0; p < bm->Depth && p < 8; p++)
+        if (bm->Planes[p] && (bm->Planes[p][at] & (0x80 >> (x & 7))))
+            pen |= 1 << p;
+    return pen;
 }
 
 // Filled polygons: the vertices into the AreaInfo's table (native words)
@@ -632,6 +644,26 @@ int32_t blit_bitmap(BitMap *from, int32_t x1, int32_t y1, BitMap *to, int32_t x2
 {
     if (width <= 0 || height <= 0)
         return 0;
+    // the rectangle within both bitmaps
+    auto within = [](int32_t &a, int32_t &b, int32_t &size, int32_t limit_a, int32_t limit_b) {
+        int32_t before = a < b ? a : b;
+        if (before < 0) {
+            a -= before;
+            b -= before;
+            size += before;
+        }
+        size = limit_a - a < size ? limit_a - a : size;
+        size = limit_b - b < size ? limit_b - b : size;
+    };
+    within(x1, x2, width, from->BytesPerRow * 8, to->BytesPerRow * 8);
+    within(y1, y2, height, from->Rows, to->Rows);
+    // the minterm's bit ABC: A is all ones (the mask), B the source, C the destination ($CC: a copy); so for
+    // a clear and a set bit of the source, what a clear and a set one of the destination become
+    auto effect = [&](int index) {
+        uint64_t clear = minterm >> index & 1 ? ~uint64_t(0) : 0, set = minterm >> (index + 1) & 1 ? ~uint64_t(0) : 0;
+        return Effect{clear ^ set, clear};
+    };
+    Effect off = effect(4), on = effect(6);
     int planes = from->Depth < to->Depth ? from->Depth : to->Depth;
     int n = 0;
     for (int p = 0; p < planes; p++) {
@@ -643,26 +675,9 @@ int32_t blit_bitmap(BitMap *from, int32_t x1, int32_t y1, BitMap *to, int32_t x2
         bool back = from->Planes[p] == to->Planes[p] && (y2 > y1 || (y2 == y1 && x2 > x1));
         for (int j = 0; j < height; j++) {
             int y = back ? height - 1 - j : j;
-            int sy = y1 + y, dy = y2 + y;
-            if (sy < 0 || dy < 0 || sy >= from->Rows || dy >= to->Rows)
-                continue;
-            for (int i = 0; i < width; i++) {
-                int x = back ? width - 1 - i : i;
-                int sx = x1 + x, dx = x2 + x;
-                if (sx < 0 || dx < 0 || sx >= from->BytesPerRow * 8 || dx >= to->BytesPerRow * 8)
-                    continue;
-                bool b = from->Planes[p][sy * from->BytesPerRow + (sx >> 3)] & (0x80 >> (sx & 7));
-                uint8_t &d = to->Planes[p][dy * to->BytesPerRow + (dx >> 3)];
-                bool c = d & (0x80 >> (dx & 7));
-                // the minterm's bit ABC: A is all ones (the mask), B the
-                // source, C the destination ($CC: a copy)
-                int index = 4 | (b ? 2 : 0) | (c ? 1 : 0);
-                bool r = minterm & (1 << index);
-                if (r)
-                    d |= uint8_t(0x80 >> (dx & 7));
-                else
-                    d &= uint8_t(~(0x80 >> (dx & 7)));
-            }
+            const uint8_t *source = from->Planes[p] + (y1 + y) * from->BytesPerRow;
+            raster(to->Planes[p] + (y2 + y) * to->BytesPerRow, x2, x2 + width, off, on,
+                   [&](int x) { return bits_at(source, from->BytesPerRow, x - x2 + x1); }, all_bits, back);
         }
     }
     return n;
