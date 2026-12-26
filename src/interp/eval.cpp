@@ -12,12 +12,15 @@
 // double precision), which takes the left operand on the a3 stack, as the
 // assembler's evaluator kept it.
 
-#include "interp/interp.h"
+#include "interp/resolved.h"
 #include "runtime/detail/identity_data_memory.h"
 
 using namespace amos;
 
 // lib/strings.cpp: InstrFind
+// The math libraries: the function at base + offset with d0-d3 from r[0..3], its result in r[0..1]; the
+// condition codes as -1 (less), 0 (equal), 1
+extern "C" int32_t interp_lvo(uint32_t *r, uint32_t base, int32_t offset);
 extern "C" uint32_t lib_instr_find(const uint8_t *hay, uint32_t hay_len, const uint8_t *needle, uint32_t needle_len,
                                    uint32_t start);
 
@@ -25,67 +28,38 @@ namespace amos::interp {
 
 namespace {
 
-constexpr uint16_t Top = 0x7FFF;        // below every operator
 constexpr uint32_t StringMax = 0xFFC0;
 
-// The operators' tokens
-enum : uint16_t {
-    OpXor = 0xFF3E, OpOr = 0xFF4C, OpAnd = 0xFF58, OpDiff1 = 0xFF66, OpDiff2 = 0xFF70, OpInfEg1 = 0xFF7A,
-    OpInfEg2 = 0xFF84, OpSupEg1 = 0xFF8E, OpSupEg2 = 0xFF98, OpEgal = 0xFFA2, OpInf = 0xFFAC, OpSup = 0xFFB6,
-    OpPlus = 0xFFC0, OpMoins = 0xFFCA, OpModulo = 0xFFD4, OpMult = 0xFFE2, OpDiv = 0xFFEC, OpPuis = 0xFFF6,
-};
-
 // Math library entries (mathffp / mathieeedoubbas, mathtrans / mathieeedoubtrans)
-constexpr int32_t LVOAdd = -66, LVOSub = -72, LVOMul = -78, LVODiv = -84, LVOPow = -90;
+constexpr int32_t LVOFix = -30, LVOFlt = -36, LVOCmp = -42, LVOTst = -48, LVOAdd = -66, LVOSub = -72, LVOMul = -78, LVODiv = -84, LVOPow = -90;
 
 [[noreturn]] void overflow() { error(EOverFlow); }
 [[noreturn]] void division_by_zero() { error(EDByZero); }
 
 Value result(const Regs &r) { return {r.d[2], r.d[3], r.d[4]}; }
 
-Value float_routine(int routine, const Value &v)
+// The float layer of AMOSPro.Lib (interp/float.cpp), its operations on values: in single precision mathffp's
+// and mathtrans's, d0 and d1 the operands; in double precision the IEEE libraries', d0/d1 and d2/d3
+bool doubles() { return int8_t(idata().MathFlags) < 0; }
+
+// a (op) b, the function at lvo of the basic or of the transcendental library
+Value float_operation(int32_t lvo, const Value &a, const Value &b, bool transcendental = false)
 {
-    Regs r;
-    r.d[2] = v.type;
-    r.d[3] = v.v1;
-    r.d[4] = v.v2;
-    lib_call(routine, r);
-    return result(r);
+    const IData &d = idata();
+    if (doubles()) {
+        uint32_t r[4] = {a.v1, a.v2, b.v1, b.v2};
+        interp_lvo(r, transcendental ? d.DMathBase : d.DFloatBase, lvo);
+        return {TFloat, r[0], r[1]};
+    }
+    uint32_t r[4] = {a.v1, b.v1, 0, 0};
+    interp_lvo(r, transcendental ? d.MathBase : d.FloatBase, lvo);
+    return {TFloat, r[0], b.v2};
 }
-
-// The left operand on the a3 stack, as the float layer wants it
-void push(const Value &v)
-{
-    ContextCursor &a3 = ctx().a3;
-    a3 -= 12;
-    host::detail::write_cursor_long(a3, v.type);
-    host::detail::write_cursor_long(a3 + 4, v.v1);
-    host::detail::write_cursor_long(a3 + 8, v.v2);
-}
-
-void pop() { ctx().a3 += 12; }
-
-// L_Float_Operation / L_Math_Operation: a (op) b
-Value float_operation(int routine, int32_t lvo, const Value &a, const Value &b)
-{
-    push(a);
-    Regs r;
-    r.d[2] = uint32_t(lvo);
-    r.d[3] = b.v1;
-    r.d[4] = b.v2;
-    lib_call(routine, r);
-    pop();
-    return result(r);
-}
-
-
 
 bool float_zero(const Value &v)
 {
-    Regs r;
-    r.d[3] = v.v1;
-    r.d[4] = v.v2;
-    return lib_call_cc(L_Float_Test, r) == 0;
+    uint32_t r[4] = {doubles() ? v.v1 : 0, doubles() ? v.v2 : v.v1, 0, 0};
+    return interp_lvo(r, doubles() ? idata().DFloatBase : idata().FloatBase, LVOTst) == 0;
 }
 
 // Compat: both operands of one kind, an integer made a float if the other
@@ -131,6 +105,18 @@ Regs demande(uint32_t length)
 
 GuestString string(const Value &v) { return GuestString::from_word(v.v1); }
 
+void copy_bytes(ContextCursor to, ContextCursor from, uint32_t length)
+{
+    uint8_t *d = ptr<uint8_t>(encode_context_cursor(to));
+    const uint8_t *s = ptr<const uint8_t>(encode_context_cursor(from));
+#if defined(__mc68000__)
+    while (length--)            // (no C library there)
+        *d++ = *s++;
+#else
+    __builtin_memcpy(d, s, length);
+#endif
+}
+
 Value concatenate(const Value &a, const Value &b)
 {
     GuestString sa = string(a), sb = string(b);
@@ -147,17 +133,15 @@ Value concatenate(const Value &a, const Value &b)
     ContextCursor to = decode_context_cursor(r.a[0]);
     poke_w(to, uint16_t(total));
     to += 2;
-    for (uint32_t i = 0; i < la; i++)
-        host::detail::write_cursor_byte(to, sa.at(i));
-    for (uint32_t i = 0; i < lb; i++)
-        host::detail::write_cursor_byte(to, sb.at(i));
-    to += encode_context_cursor(to) & 1;
+    copy_bytes(to, sa.chars(), la);
+    copy_bytes(to + la, sb.chars(), lb);
+    to += total + (total & 1);
     idata().HiChaine = encode_context_cursor(to);
     return {b.type, r.a[1], b.v2};
 }
 
 // a$ - b$: every b$ taken out of a copy of a$
-Value subtract(const Value &a, const Value &b)
+Value take_out(const Value &a, const Value &b)
 {
     IData &d = idata();
     GuestString sa = string(a), sb = string(b);
@@ -188,6 +172,24 @@ Value subtract(const Value &a, const Value &b)
         poke_w(chars - 2, uint16_t(length));
     }
     return {TString, r.a[1], 0};
+}
+
+} // namespace
+
+// Integers' operations
+int32_t add(int32_t a, int32_t b)
+{
+    int32_t s;
+    if (__builtin_add_overflow(a, b, &s))
+        overflow();
+    return s;
+}
+int32_t subtract(int32_t a, int32_t b)
+{
+    int32_t s;
+    if (__builtin_sub_overflow(a, b, &s))
+        overflow();
+    return s;
 }
 
 // The integer multiplication: a fast 16 x 16 bits one without overflow
@@ -251,6 +253,8 @@ int32_t modulo(int32_t lhs, int32_t rhs)
     return b ? int32_t(uint32_t(lhs) % b) : lhs;
 }
 
+namespace {
+
 Value truth(bool t) { return {TInt, t ? 0xFFFFFFFFu : 0, 0}; }
 
 // A comparison: <0, 0 or >0 for a < b, a = b, a > b in the operands' kind
@@ -266,73 +270,67 @@ int compare(Value &a, Value &b)
     }
 }
 
+} // namespace
+
 Value apply(uint16_t op, Value a, Value b)
 {
     switch (op) {
-    case OpPlus:
+    case op::Plus:
         switch (compat(a, b)) {
-        case Int: {
-            int32_t s;
-            if (__builtin_add_overflow(int32_t(b.v1), int32_t(a.v1), &s))
-                overflow();
-            return {b.type, uint32_t(s), b.v2};
-        }
+        case Int:
+            return {b.type, uint32_t(add(int32_t(a.v1), int32_t(b.v1))), b.v2};
         case Float:
-            return float_operation(L_Float_Operation, LVOAdd, a, b);
+            return float_operation(LVOAdd, a, b);
         default:
             return concatenate(a, b);
         }
-    case OpMoins:
+    case op::Minus:
         switch (compat(a, b)) {
-        case Int: {
-            int32_t s;
-            if (__builtin_sub_overflow(int32_t(a.v1), int32_t(b.v1), &s))
-                overflow();
-            return {b.type, uint32_t(s), b.v2};
-        }
+        case Int:
+            return {b.type, uint32_t(subtract(int32_t(a.v1), int32_t(b.v1))), b.v2};
         case Float:
-            return float_operation(L_Float_Operation, LVOSub, a, b);
+            return float_operation(LVOSub, a, b);
         default:
-            return subtract(a, b);
+            return take_out(a, b);
         }
-    case OpMult:
+    case op::Multiply:
         if (compat(a, b) == Int)
             return {TInt, uint32_t(multiply(int32_t(a.v1), int32_t(b.v1))), b.v2};
-        return float_operation(L_Float_Operation, LVOMul, a, b);
-    case OpDiv:
+        return float_operation(LVOMul, a, b);
+    case op::Divide:
         if (compat(a, b) == Int)
             return {TInt, uint32_t(divide(int32_t(a.v1), int32_t(b.v1))), b.v2};
         if (float_zero(b))
             division_by_zero();
-        return float_operation(L_Float_Operation, LVODiv, a, b);
-    case OpPuis:
+        return float_operation(LVODiv, a, b);
+    case op::Power:
         if (kind(b) == TInt)
             b = to_float(b);
         compat(a, b);
-        return float_operation(L_Math_Operation, LVOPow, a, b);
-    case OpModulo:
+        return float_operation(LVOPow, a, b, true);
+    case op::Modulo:
         integers(a, b);
         return {TInt, uint32_t(modulo(int32_t(a.v1), int32_t(b.v1))), b.v2};
-    case OpAnd:
+    case op::And:
         integers(a, b);
         return {b.type, a.v1 & b.v1, b.v2};
-    case OpOr:
+    case op::Or:
         integers(a, b);
         return {b.type, a.v1 | b.v1, b.v2};
-    case OpXor:
+    case op::Xor:
         integers(a, b);
         return {b.type, a.v1 ^ b.v1, b.v2};
-    case OpEgal:
+    case op::Equal:
         return truth(compare(a, b) == 0);
-    case OpDiff1:
-    case OpDiff2:
+    case op::Different1:
+    case op::Different2:
         return truth(compare(a, b) != 0);
-    case OpInf:
+    case op::Less:
         return truth(compare(a, b) < 0);
-    case OpInfEg1:
-    case OpInfEg2:
+    case op::LessEqual1:
+    case op::LessEqual2:
         return truth(compare(a, b) <= 0);
-    case OpSup:
+    case op::Greater:
         return truth(compare(a, b) > 0);
     default:            // OpSupEg1, OpSupEg2
         return truth(compare(a, b) >= 0);
@@ -361,6 +359,20 @@ Value function(uint16_t t)
     amos_eval(&r, p.body);
     return result(r);
 }
+
+// A minus sign before a value
+Value negated(Value v)
+{
+    if (!kind(v))
+        v.v1 = -v.v1;
+    else if (int8_t(idata().MathFlags) < 0)
+        v.v1 ^= 0x80000000u;
+    else
+        v.v1 ^= 0x80;           // the sign of a Motorola fast float
+    return v;
+}
+
+namespace {
 
 // An operand: minus signs (any number: one negation) then a token whose
 // function routine gives the value. Variables and constants are read here.
@@ -393,15 +405,7 @@ Value operand()
     default:
         v = function(t);
     }
-    if (minus) {
-        if (!kind(v))
-            v.v1 = -v.v1;
-        else if (int8_t(idata().MathFlags) < 0)
-            v.v1 ^= 0x80000000u;
-        else
-            v.v1 ^= 0x80;       // the sign of a Motorola fast float
-    }
-    return v;
+    return minus ? negated(v) : v;
 }
 
 // The operand and what binds tighter than operator priority to it
@@ -472,18 +476,27 @@ Value string_constant()
 // L_Float_Compare: the condition codes it leaves (-1 less, 0 equal, 1 greater)
 int float_compare(const Value &a, const Value &b)
 {
-    push(a);
-    Regs r;
-    r.d[2] = b.type;
-    r.d[3] = b.v1;
-    r.d[4] = b.v2;
-    int cc = lib_call_cc(L_Float_Compare, r);
-    pop();
-    return cc;
+    if (doubles()) {
+        uint32_t r[4] = {a.v1, a.v2, b.v1, b.v2};
+        return interp_lvo(r, idata().DFloatBase, LVOCmp);
+    }
+    uint32_t r[4] = {a.v1, b.v1, 0, 0};
+    return interp_lvo(r, idata().FloatBase, LVOCmp);
 }
 
-Value to_float(const Value &v) { return float_routine(L_IntToFl1, v); }
-Value to_integer(const Value &v) { return float_routine(L_FlToInt1, v); }
+// L_IntToFl1, L_FlToInt1
+Value to_float(const Value &v)
+{
+    uint32_t r[4] = {v.v1, 0, 0, 0};
+    interp_lvo(r, doubles() ? idata().DFloatBase : idata().FloatBase, LVOFlt);
+    return {TFloat, r[0], doubles() ? r[1] : v.v2};
+}
+Value to_integer(const Value &v)
+{
+    uint32_t r[4] = {v.v1, v.v2, 0, 0};
+    interp_lvo(r, doubles() ? idata().DFloatBase : idata().FloatBase, LVOFix);
+    return {TInt, r[0], v.v2};
+}
 
 int compare_strings(GuestString a, GuestString b)
 {
@@ -496,7 +509,16 @@ int compare_strings(GuestString a, GuestString b)
 
 Value evaluate(uint16_t *end)
 {
-    Value v = climb(Top);
+#if !defined(__mc68000__)
+    if (const Expression *e = resolved_expression()) {
+        Value v = value_of(*e);
+        pc() = decode_context_cursor(e->after);
+        if (end)
+            *end = e->end;
+        return v;
+    }
+#endif
+    Value v = climb(op::None);
     uint16_t t = peek_token();
     if (t == tk::Par2)
         pc() += 2;

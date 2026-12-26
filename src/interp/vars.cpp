@@ -10,7 +10,7 @@
 // of dimensions, the shift of an element's size, a limit and a multiplier
 // word for each dimension, then the elements.
 
-#include "interp/interp.h"
+#include "interp/resolved.h"
 
 using namespace amos;
 
@@ -47,6 +47,8 @@ Variable variable()
     return {at, flags, offset, length};
 }
 
+} // namespace
+
 // v made of the type: an integer becomes a float, anything else an integer
 Value converted(Value v, uint8_t type)
 {
@@ -61,8 +63,6 @@ void store(ContextCursor at, const Value &v)
     if (kind(v) == TFloat && doubles())
         poke_l(at + 4, v.v2);
 }
-
-} // namespace
 
 // GetTablo: the element of the array whose slot is at, its indices in
 // parentheses at pc
@@ -106,13 +106,10 @@ void assign()
     store(v.at, x);
 }
 
-// FnVar: the value of the variable at pc. An empty string variable gets
-// the empty string.
-Value value()
+// The value of a variable or an element. An empty string variable gets the
+// empty string.
+Value read_slot(ContextCursor at, uint8_t type)
 {
-    Variable v = variable();
-    ContextCursor at = v.flags & FArray ? array_element(v.at) : v.at;
-    uint8_t type = v.flags & 0x0F;
     Value x = {type, peek_l(at), 0};
     if (type == TString) {
         if (!x.v1) {
@@ -124,6 +121,14 @@ Value value()
         x.v2 = peek_l(at + 4);
     }
     return x;
+}
+
+// FnVar: the value of the variable at pc
+Value value()
+{
+    Variable v = variable();
+    ContextCursor at = v.flags & FArray ? array_element(v.at) : v.at;
+    return read_slot(at, v.flags & 0x0F);
 }
 
 // FindVar: the address of the variable after the token at pc (a simple

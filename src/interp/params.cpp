@@ -7,7 +7,7 @@
 // routine.
 
 #include "runtime/detail/identity_data_memory.h"
-#include "interp/interp.h"
+#include "interp/resolved.h"
 #include "runtime/detail/legacy_code_reader.h"
 
 using namespace amos;
@@ -43,6 +43,22 @@ int collector_of(host::RoutineArg routine)
     host::detail::LegacyCodeReader r(routine);
     return r.word_at(-4) == ParamsMark ? int(r.word_at(-2)) : -1;
 }
+
+#if !defined(__mc68000__)
+bool plain_parameters(TokenTable table, uint16_t t, host::RoutineArg routine, int &count, bool &floats)
+{
+    int k = collector_of(routine);
+    if (k < 0) {
+        count = 0;
+        floats = false;
+        return true;
+    }
+    Collector co = collectors[k % 20];
+    count = co.count >= 0 ? co.count : require_guest(IdentityDataMemory{}.load_be16(table + t + 2));
+    floats = co.kind == Floats;
+    return co.kind == Integers || co.kind == Floats;
+}
+#endif
 
 namespace {
 

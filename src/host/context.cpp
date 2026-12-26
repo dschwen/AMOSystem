@@ -69,15 +69,9 @@ extern "C" uint32_t amos_address_escape(uintptr_t p, const char *file, int line)
 #endif
 uint8_t amos_low_page[4096];
 
-namespace {
-Ctx context;            // the interpreter's registers (one task here)
-}
-
 namespace amos {
-
-Ctx &ctx() { return context; }
-
-} // namespace amos
+Ctx host_context;       // the interpreter's registers (one task here)
+}
 
 namespace amos::host {
 

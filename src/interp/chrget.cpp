@@ -8,7 +8,7 @@
 #include "runtime/static_symbols.h"
 #include "runtime/interpreter_bridge.h"
 #include "runtime/detail/legacy_code_reader.h"
-#include "interp/interp.h"
+#include "interp/resolved.h"
 #include "verif/verif.h"
 #if !defined(__mc68000__)
 #include "runtime/glue.h"
@@ -155,6 +155,10 @@ const Native *native(IData &d, interp::TokenTable a4, uint16_t t, host::RoutineA
 void instruction(IData &d, Ctx &c, uint16_t t, bool patched = true)
 {
     uint16_t patch = patched ? uint16_t(d.Cur_ChrJump >> 16) : 0;
+#if !defined(__mc68000__)
+    if (!patch && interp::run_resolved())
+        return;
+#endif
     const interp::TokenTable table = guest_cursor(c.a4);
     host::RoutineArg r = routine(table, t, patch);
     if (patch) {

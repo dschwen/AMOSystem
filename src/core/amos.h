@@ -114,7 +114,8 @@ inline Ctx &ctx()
     return *reinterpret_cast<Ctx *>(block + (main ? 4 : 4 + sizeof(Ctx)));
 }
 #else
-Ctx &ctx();
+extern Ctx host_context;
+inline Ctx &ctx() { return host_context; }
 #endif
 
 // The registers of a call into the assembler: d0-d7/a0-a2. d6/d7 start as

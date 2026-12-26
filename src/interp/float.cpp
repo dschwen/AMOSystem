@@ -11,7 +11,7 @@
 // the C function's -1 / 0 / 1).
 
 #include "core/amiga.h"
-#include "interp/interp.h"
+#include "interp/resolved.h"
 #include "runtime/detail/identity_data_memory.h"
 #include "hal/system.h"
 
@@ -460,6 +460,10 @@ void float_swap(guest::GuestPtr<guest::Byte> lib, guest::GuestPtr<guest::Byte> m
 extern "C" void interp_open_math_libraries()
 {
     IData &d = data();
+#if !defined(__mc68000__)
+    // (a program starts, or goes on after another one: its precision, its routines)
+    interp::forget_resolved();
+#endif
     d.ValPi[0] = 0xC90FD942;
     d.Val180[0] = 0xB4000048;
     d.Long_Var = 0x04040404;

@@ -7,8 +7,7 @@
 #endif
 extern "C" { uint8_t amos_low_page[4096]{}; }
 namespace amos {
-namespace { Ctx current{}; }
-Ctx& ctx() { return current; }
+Ctx host_context{};
 }
 #if defined(AMOS_GUEST_BIASED)
 extern "C" {

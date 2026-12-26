@@ -26,6 +26,17 @@ enum : uint32_t {
     EOofBuf = 11, EDByZero = 20, ENonDim = 27, EAlrDim = 28, EOverFlow = 29, EOofData = 33, EInpTL = 79 + 20,
 };
 
+// The operators' tokens: the higher, the tighter it binds
+namespace op {
+enum : uint16_t {
+    None = 0x7FFF,          // below every operator
+    Xor = 0xFF3E, Or = 0xFF4C, And = 0xFF58, Different1 = 0xFF66, Different2 = 0xFF70, LessEqual1 = 0xFF7A,
+    LessEqual2 = 0xFF84, GreaterEqual1 = 0xFF8E, GreaterEqual2 = 0xFF98, Equal = 0xFFA2, Less = 0xFFAC,
+    Greater = 0xFFB6, Plus = 0xFFC0, Minus = 0xFFCA, Modulo = 0xFFD4, Multiply = 0xFFE2, Divide = 0xFFEC,
+    Power = 0xFFF6,
+};
+}
+
 inline ContextCursor &pc() { return ctx().a6; }
 // The program is walked by the source module on its native view of it
 inline ContextCursor skip_token(uint16_t t, ContextCursor at)

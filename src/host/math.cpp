@@ -230,20 +230,33 @@ extern "C" {
 // d0/d1 back into r[0..1]; the condition codes: -1, 0, 1
 int32_t interp_lvo(uint32_t *r, uint32_t base, int32_t offset)
 {
-    const char *name = host::library_name(base);
-    if (!name)
-        host::missing("library", ptr<void>(base));
-    int32_t cc;
-    if (!strcmp(name, "mathffp.library"))
-        cc = ffp_call(r, offset);
-    else if (!strcmp(name, "mathtrans.library"))
-        cc = trans_call(r, offset);
-    else if (!strcmp(name, "mathieeedoubbas.library"))
-        cc = ieee_call(r, offset);
-    else if (!strcmp(name, "mathieeedoubtrans.library"))
-        cc = ieee_trans_call(r, offset);
-    else
-        host::missing(name, reinterpret_cast<const void *>(intptr_t(offset)));
+    // (by its name once: a library stays where it is)
+    struct Known {
+        const char *name;
+        int32_t (*call)(uint32_t *, int32_t);
+        uint32_t base;
+    };
+    static Known libraries[] = {{"mathffp.library", ffp_call, 0},
+                                {"mathtrans.library", trans_call, 0},
+                                {"mathieeedoubbas.library", ieee_call, 0},
+                                {"mathieeedoubtrans.library", ieee_trans_call, 0}};
+    const Known *library = nullptr;
+    for (const Known &l : libraries)
+        if (l.base == base && base)
+            library = &l;
+    if (!library) {
+        const char *name = host::library_name(base);
+        if (!name)
+            host::missing("library", ptr<void>(base));
+        for (Known &l : libraries)
+            if (!strcmp(l.name, name)) {
+                l.base = base;
+                library = &l;
+            }
+        if (!library)
+            host::missing(name, reinterpret_cast<const void *>(intptr_t(offset)));
+    }
+    int32_t cc = library->call(r, offset);
     return cc < 0 ? -1 : cc > 0;
 }
 

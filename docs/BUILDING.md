@@ -135,6 +135,21 @@ entry of kind `libcall` with integer parameters or none, evaluates its
 parameters and calls the C function itself; every other routine goes
 through `interp_exec`.
 
+On another host the program is resolved as it runs
+(`src/interp/resolved.cpp`): the first time an expression or an instruction
+is reached its tokens are parsed into a tree of typed operations (the
+variables' places, the integer operators, the library and extension
+functions called directly), kept by the address of its first token until
+the next program starts. The tokens stay the program: jumps, `Resume`,
+`Trap` and the garbage collection, which starts an instruction again, all go
+by token addresses as before, and what is not resolved (direct mode, a
+program under the monitor, a function that reads its own parameters) is
+evaluated from the tokens (`src/interp/eval.cpp`), as all of it is on the
+Amiga. `evaluate()` looks the tree up itself, so an instruction that reads
+the program (`If`, `Print`, `Dim`...) needs nothing for it. The tests
+`resolved` and `resolvedd` are generated expressions of all types whose
+results are those of the evaluation from the tokens.
+
 The tokens table of the library, the table the `.AMOS` programs' token
 numbers are offsets in, is part of `src/tables` (the library image,
 `main_library`, and those of the four extensions): the offsets must not
@@ -273,7 +288,12 @@ with `src/host` and no assembler:
   (`host/tasks.cpp`: coroutines, no pre-emption);
 - the custom chips as registers, a copper and a renderer
   (`host/display.cpp`: bitplanes, hires, dual playfield, EHB, HAM,
-  sprites) and a blitter (`host/hal_chips.cpp`);
+  sprites) and a blitter (`host/hal_chips.cpp`). The renderer gathers what
+  each line depends on (registers, bitplane words, sprites, the copper's
+  colours) and draws, and gives the window, only the lines where that changed;
+- graphics.library's drawing (`host/hal_gfx.cpp`): one raster routine does
+  rectangles, area patterns, polygons, text and `BltBitMap`, 64 pixels of a
+  plane at a time;
 - a window (`host/sdl.cpp`: libSDL2 loaded at run time, or linked to it
   with `make host-sdl` (`build/host-sdl/amos`, no SDL headers needed);
   magnified twice)
