@@ -320,6 +320,32 @@ void fill_polygon(RastPort *rp, const int *xs, const int *ys, int n)
     free(mask);
 }
 
+// The ellipse's points in the quarter right and below its centre, as DrawEllipse's (measured on Kickstart 3.1): from
+// the side to the end of the other axis, each time the neighbour nearest to the curve
+template <typename Plot> void ellipse_points(int32_t a, int32_t b, Plot plot)
+{
+    const int64_t a2 = int64_t(a) * a, b2 = int64_t(b) * b;
+    auto off = [&](int64_t x, int64_t y) {
+        int64_t f = b2 * x * x + a2 * y * y - a2 * b2;
+        return f < 0 ? -f : f;
+    };
+    int64_t x = a, y = 0;
+    plot(int(x), int(y));
+    while (x > 0 || y < b) {
+        int64_t in = x > 0 ? off(x - 1, y) : INT64_MAX, both = x > 0 && y < b ? off(x - 1, y + 1) : INT64_MAX,
+                down = y < b ? off(x, y + 1) : INT64_MAX;
+        if (in <= both && in <= down) {
+            x--;
+        } else if (both <= down) {
+            x--;
+            y++;
+        } else {
+            y++;
+        }
+        plot(int(x), int(y));
+    }
+}
+
 // ---- text ----------------------------------------------------------------------
 
 // The glyph of character c: its bits' offset and width, its spacing and kerning
@@ -453,31 +479,27 @@ void draw_ellipse(RastPort *rp, int32_t cx, int32_t cy, int32_t a, int32_t b)
         line(rp, cx - a, cy - b, cx + a, cy + b);
         return;
     }
-    // midpoint, region 1 then 2
-    int64_t a2 = int64_t(a) * a, b2 = int64_t(b) * b;
-    int64_t x = 0, y = b;
-    int64_t d = b2 - a2 * b + a2 / 4;
-    while (b2 * x <= a2 * y) {
-        plot4(int(x), int(y));
-        if (d < 0) {
-            d += b2 * (2 * x + 3);
-        } else {
-            d += b2 * (2 * x + 3) + a2 * (-2 * y + 2);
-            y--;
-        }
-        x++;
+    ellipse_points(a, b, plot4);
+}
+
+bool fill_ellipse(RastPort *rp, int32_t cx, int32_t cy, int32_t a, int32_t b)
+{
+    if (a <= 0 || b <= 0)
+        return false;
+    int *half = static_cast<int *>(calloc(size_t(b) + 1, sizeof(int)));
+    if (!half)
+        return false;
+    ellipse_points(a, b, [&](int x, int y) {
+        if (x > half[y])
+            half[y] = x;
+    });
+    Painter p(rp);
+    for (int32_t y = -b; y <= b; y++) {
+        int w = half[y < 0 ? -y : y];
+        area(p, rp, cx - w + p.ox, cx + w + p.ox + 1, cy + y + p.oy, all_bits);
     }
-    d = b2 * (2 * x + 1) * (2 * x + 1) / 4 + a2 * (y - 1) * (y - 1) - a2 * b2;
-    while (y >= 0) {
-        plot4(int(x), int(y));
-        if (d > 0) {
-            d += a2 * (-2 * y + 3);
-        } else {
-            d += b2 * (2 * x + 2) + a2 * (-2 * y + 3);
-            x++;
-        }
-        y--;
-    }
+    free(half);
+    return true;
 }
 
 // (with AREAOUTLINE, its border in the outline pen as Draw draws it, the
@@ -681,6 +703,30 @@ int32_t blit_bitmap(BitMap *from, int32_t x1, int32_t y1, BitMap *to, int32_t x2
         }
     }
     return n;
+}
+
+void blit_masked(BitMap *from, int32_t x1, int32_t y1, RastPort *to, int32_t x2, int32_t y2, int32_t width,
+                 int32_t height, uint32_t minterm, void *mask)
+{
+    // (the minterm with the mask set: $E0 copies the source, $20 its inverse)
+    bool inverse = !(minterm & 0xC0);
+    Painter p(to);
+    int bytes = from->BytesPerRow;
+    for (int32_t y = 0; y < height; y++) {
+        int32_t sy = y1 + y, dy = y2 + p.oy + y;
+        if (sy < 0 || sy >= from->Rows || dy < p.y0 || dy >= p.y1)
+            continue;
+        int32_t dx = x2 + p.ox, x0 = dx < p.x0 ? p.x0 : dx, x9 = dx + width > p.x1 ? p.x1 : dx + width;
+        const uint8_t *cut = static_cast<const uint8_t *>(mask) + sy * bytes;
+        for (int plane = 0; plane < from->Depth && plane < to->BitMap->Depth && plane < 8; plane++) {
+            if (!(to->Mask & (1 << plane)) || !from->Planes[plane] || !to->BitMap->Planes[plane])
+                continue;
+            const uint8_t *source = from->Planes[plane] + sy * bytes;
+            raster(to->BitMap->Planes[plane] + dy * to->BitMap->BytesPerRow, x0, x9, to_bit(inverse), to_bit(!inverse),
+                   [&](int x) { return bits_at(source, bytes, x - dx + x1); },
+                   [&](int x) { return bits_at(cut, bytes, x - dx + x1); });
+        }
+    }
 }
 
 ColorMap *get_color_map(int32_t entries)

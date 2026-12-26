@@ -1,6 +1,7 @@
 // hal/gfx.h on the Amiga: graphics.library and diskfont.library
 
 #include "hal/gfx.h"
+#include "hal/system.h"
 
 #include "core/amos.h"
 #include "core/amiga.h"
@@ -31,6 +32,28 @@ void init_area(AreaInfo *area, void *buffer, int32_t vertices) { InitArea(area, 
 void area_move(RastPort *rp, int32_t x, int32_t y) { AreaMove(rp, x, y); }
 void area_draw(RastPort *rp, int32_t x, int32_t y) { AreaDraw(rp, x, y); }
 void area_end(RastPort *rp) { AreaEnd(rp); }
+bool fill_ellipse(RastPort *rp, int32_t x, int32_t y, int32_t rx, int32_t ry)
+{
+    struct AreaInfo area = {}, *area_was = rp->AreaInfo;
+    struct TmpRas raster, *raster_was = rp->TmpRas;
+    UWORD vertices[5 * 5] = {};
+    uint32_t size = uint32_t(rp->BitMap->BytesPerRow) * rp->BitMap->Rows;
+    void *memory = raster_was ? nullptr : allocate(size, MEMF_CHIP);
+    if (!raster_was && !memory)
+        return false;
+    if (!area_was) {
+        InitArea(&area, vertices, 5);
+        rp->AreaInfo = &area;
+    }
+    if (memory)
+        rp->TmpRas = InitTmpRas(&raster, static_cast<BYTE *>(memory), size);
+    bool done = !AreaEllipse(rp, x, y, rx, ry) && !AreaEnd(rp);
+    rp->AreaInfo = area_was;
+    rp->TmpRas = raster_was;
+    if (memory)
+        release(memory, size);
+    return done;
+}
 void init_tmp_ras(TmpRas *t, void *buffer, int32_t length) { InitTmpRas(t, static_cast<BYTE *>(buffer), length); }
 
 void text(RastPort *rp, const char *s, uint32_t length) { Text(rp, s, length); }
@@ -44,6 +67,11 @@ int32_t blit_bitmap(BitMap *from, int32_t x1, int32_t y1, BitMap *to, int32_t x2
                     int32_t height, uint32_t minterm, uint32_t mask, void *buffer)
 {
     return BltBitMap(from, x1, y1, to, x2, y2, width, height, minterm, mask, static_cast<PLANEPTR>(buffer));
+}
+void blit_masked(BitMap *from, int32_t x1, int32_t y1, RastPort *to, int32_t x2, int32_t y2, int32_t width,
+                 int32_t height, uint32_t minterm, void *mask)
+{
+    BltMaskBitMapRastPort(from, x1, y1, to, x2, y2, width, height, minterm, static_cast<PLANEPTR>(mask));
 }
 ColorMap *get_color_map(int32_t entries) { return GetColorMap(entries); }
 void free_color_map(ColorMap *map) { FreeColorMap(map); }

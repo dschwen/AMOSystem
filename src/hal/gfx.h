@@ -44,6 +44,8 @@ void init_area(AreaInfo *area, void *buffer, int32_t vertices);
 void area_move(RastPort *rp, int32_t x, int32_t y);
 void area_draw(RastPort *rp, int32_t x, int32_t y);
 void area_end(RastPort *rp);
+// AreaEllipse and AreaEnd, with buffers of their own; false: no memory for them
+bool fill_ellipse(RastPort *rp, int32_t x, int32_t y, int32_t rx, int32_t ry);
 void init_tmp_ras(TmpRas *t, void *buffer, int32_t length);
 
 // Text and fonts (disk: from diskfont.library)
@@ -57,6 +59,9 @@ void close_font(TextFont *font);
 void init_bitmap(BitMap *bm, int32_t planes, int32_t width, int32_t height);
 int32_t blit_bitmap(BitMap *from, int32_t x1, int32_t y1, BitMap *to, int32_t x2, int32_t y2, int32_t width,
                     int32_t height, uint32_t minterm, uint32_t mask, void *buffer);
+// BltMaskBitMapRastPort: through a mask, a bitplane as large as the source's
+void blit_masked(BitMap *from, int32_t x1, int32_t y1, RastPort *to, int32_t x2, int32_t y2, int32_t width,
+                 int32_t height, uint32_t minterm, void *mask);
 ColorMap *get_color_map(int32_t entries);
 void free_color_map(ColorMap *map);
 void set_rgb4_cm(ColorMap *map, int32_t n, uint32_t r, uint32_t g, uint32_t b);

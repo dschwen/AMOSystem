@@ -14,12 +14,6 @@ extern "C" {
 int32_t amcaf_xfire(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // audio free (I)
 void amcaf_audio_free() { ext3::unsupported(ext3::Id::amcaf); }
-// c2p fire (I0,0,0t0,0)
-void amcaf_c2p_fire(int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// c2p shift (I0,0,0t0,0)
-void amcaf_c2p_shift(int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// c2p convert (I0,0,0t0,0,0)
-void amcaf_c2p_convert(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // disk type (02)
 int32_t amcaf_disk_type(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
 // sload (I0t0,0)
@@ -52,40 +46,16 @@ void amcaf_change_font_2(GuestString, int32_t) { ext3::unsupported(ext3::Id::amc
 void amcaf_change_font_3(GuestString, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // font style (0)
 int32_t amcaf_font_style() { ext3::unsupported(ext3::Id::amcaf); }
-// alloc trans source (I0)
-void amcaf_alloc_trans_source(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// set trans source (I0)
-void amcaf_set_trans_source(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// alloc trans map (I0,0,0)
-void amcaf_alloc_trans_map(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// set trans map (I0,0,0)
-void amcaf_set_trans_map(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// alloc code bank (I0,0)
-void amcaf_alloc_code_bank(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// trans screen runtime (I0,0,0,0)
-void amcaf_trans_screen_runtime(int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // trans screen dynamic (I0,0,0,0)
 void amcaf_trans_screen_dynamic(int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// trans screen static (I0,0,0,0)
-void amcaf_trans_screen_static(int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // io error$ (20)
 uint32_t amcaf_io_error_s(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// mask copy (I0t0,0)
-void amcaf_mask_copy_3(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// mask copy (I0,0,0,0,0t0,0,0,0)
-void amcaf_mask_copy_9(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// mask copy (I0,0,0,0,0t0,0,0,0,0)
-void amcaf_mask_copy_10(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // set ntsc (I)
 void amcaf_set_ntsc() { ext3::unsupported(ext3::Id::amcaf); }
 // set pal (I)
 void amcaf_set_pal() { ext3::unsupported(ext3::Id::amcaf); }
 // cop pos (0)
 int32_t amcaf_cop_pos() { ext3::unsupported(ext3::Id::amcaf); }
-// exchange bob (I0,0)
-void amcaf_exchange_bob(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// exchange icon (I0,0)
-void amcaf_exchange_icon(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // write cli (I2)
 void amcaf_write_cli(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
 // reset computer (I)
@@ -110,32 +80,8 @@ void amcaf_pptodisk_2(GuestString, int32_t) { ext3::unsupported(ext3::Id::amcaf)
 void amcaf_ppunpack(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // ppfromdisk (I2,0)
 void amcaf_ppfromdisk(GuestString, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// ptile bank (I0)
-void amcaf_ptile_bank(int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// paste ptile (I0,0,0)
-void amcaf_paste_ptile(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // rnc unpack (I0t0)
 void amcaf_rnc_unpack(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// scrn rastport (0)
-int32_t amcaf_scrn_rastport() { ext3::unsupported(ext3::Id::amcaf); }
-// scrn bitmap (0)
-int32_t amcaf_scrn_bitmap() { ext3::unsupported(ext3::Id::amcaf); }
-// scrn layerinfo (0)
-int32_t amcaf_scrn_layerinfo() { ext3::unsupported(ext3::Id::amcaf); }
-// scrn layer (0)
-int32_t amcaf_scrn_layer() { ext3::unsupported(ext3::Id::amcaf); }
-// scrn region (0)
-int32_t amcaf_scrn_region() { ext3::unsupported(ext3::Id::amcaf); }
-// pal spread (I0,0t0,0)
-void amcaf_pal_spread(int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// pal get screen (I0,0)
-void amcaf_pal_get_screen(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// pal set screen (I0,0)
-void amcaf_pal_set_screen(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// pal get (00,0)
-int32_t amcaf_pal_get(int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// pal set (I0,0,0)
-void amcaf_pal_set(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 // amos task (0)
 int32_t amcaf_amos_task() { ext3::unsupported(ext3::Id::amcaf); }
 // command name$ (2)
@@ -144,20 +90,6 @@ uint32_t amcaf_command_name_s() { ext3::unsupported(ext3::Id::amcaf); }
 int32_t amcaf_amos_cli() { ext3::unsupported(ext3::Id::amcaf); }
 // tool types$ (22)
 uint32_t amcaf_tool_types_s(GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// turbo text (I0,0,2)
-void amcaf_turbo_text_3(int32_t, int32_t, GuestString) { ext3::unsupported(ext3::Id::amcaf); }
-// turbo text (I0,0,2,0)
-void amcaf_turbo_text_4(int32_t, int32_t, GuestString, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// turbo text (I0,0,2,0,0)
-void amcaf_turbo_text_5(int32_t, int32_t, GuestString, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// fcircle (I0,0,0)
-void amcaf_fcircle(int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// fellipse (I0,0,0,0)
-void amcaf_fellipse(int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// bzoom (I0,0,0,0,0t0,0,0,0)
-void amcaf_bzoom(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
-// bcircle (I0,0,0,0)
-void amcaf_bcircle(int32_t, int32_t, int32_t, int32_t) { ext3::unsupported(ext3::Id::amcaf); }
 
 }
 

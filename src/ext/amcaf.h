@@ -65,6 +65,12 @@ enum : uint32_t {
     VecMatrix = 798,            // nine words
     DateTime = 896,             // Current Date's DateStamp
     Notation = 722,             // word: Red Val and the others' colours, 4 (12 bits) or 8 (24 bits)
+    TileBank = 864,             // long: Ptile Bank
+    TransSource = 1174,         // long: the transitions' source (64K), their map, its size
+    TransMap = 1178,
+    TransWidth = 1182,
+    TransHeight = 1184,
+    Palettes = 1194,            // Pal Get Screen's 8 palettes of 32 colours
     CopyX = 856,                // words: the limits of Blitter Copy (a word's x, y, its width in words, its height)
     CopyY = 858,
     CopyWords = 860,
