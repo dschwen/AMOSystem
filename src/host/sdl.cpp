@@ -569,12 +569,19 @@ bool startup_document(unsigned milliseconds, char *document, size_t size)
     return found;
 }
 
+char title[96] = "AMOS Professional";
+void window_title(const char *text) { snprintf(title, sizeof title, "%s", text); }     // (a game's name)
+
 // The window opened, if there is a display
 void window_start()
 {
     const char *want = getenv("AMOS_DISPLAY");
-    if ((want && !strcmp(want, "none")) || !load())
+    if (want && !strcmp(want, "none"))
         return;
+    if (!load()) {
+        fprintf(stderr, "amos: SDL2 is not installed: no window, no sound\n");
+        return;
+    }
     audio_start();
 #if !defined(__APPLE__) && !defined(_WIN32)
     if (!getenv("DISPLAY"))
@@ -587,7 +594,7 @@ void window_start()
     scale = DefaultScale;
     if (const char *s = getenv("AMOS_SCALE"))
         scale = s[0] >= '1' && s[0] <= '9' ? s[0] - '0' : DefaultScale;
-    window = sdl.CreateWindow("AMOS Professional", 0x2FFF0000, 0x2FFF0000, FrameWidth * scale, FrameHeight * 2 * scale,
+    window = sdl.CreateWindow(title, 0x2FFF0000, 0x2FFF0000, FrameWidth * scale, FrameHeight * 2 * scale,
                               0x20);
     if (!window)
         return;
@@ -685,7 +692,9 @@ void pointer_capture(bool on)
     if (!shown)
         return;
     apply_pointer();
-    sdl.SetWindowTitle(window, on ? "AMOS Professional" : "AMOS Professional (behind the Workbench: click to come back)");
+    char behind[160];
+    snprintf(behind, sizeof behind, "%s (behind the Workbench: click to come back)", title);
+    sdl.SetWindowTitle(window, on ? title : behind);
 }
 
 bool window_shown() { return shown; }

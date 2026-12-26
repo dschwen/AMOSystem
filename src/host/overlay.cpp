@@ -7,6 +7,7 @@
 // goes on behind it.
 
 #include "host/devices.h"
+#include "host/game.h"
 #include "host/frame.h"
 #include "host/romfont.h"
 
@@ -52,16 +53,18 @@ constexpr uint32_t Back = 0x0B1B4D, Edge = 0xFFFFFF, Fg = 0xFFFFFF, Dim = 0xA0B4
                    Button = 0x3A5AA8, Good = 0x1E6B2E, Warn = 0x8A2B2B;
 
 // SDL's scancodes
-enum Key { KReturn = 40, KEscape = 41, KBackspace = 42, KEnterPad = 88, KUp = 82, KDown = 81, KPageUp = 75, KPageDown = 78,
+enum Key { KA = 4, KD = 7, KN = 17, KO = 18, KReturn = 40, KEscape = 41, KBackspace = 42, KEnterPad = 88, KUp = 82, KDown = 81, KPageUp = 75, KPageDown = 78,
            KHome = 74, KEnd = 77, KE = 8, KF = 9, KI = 12, KM = 16, KS = 22, KW = 26, K1 = 30, K2 = 31 };
 
-enum class Mode { off, panel, browser };
+enum class Mode { off, panel, browser, standalone };
 Mode mode = Mode::off;
 int selected;                       // the row of the panel
 std::string toast, hint_volume;
 double toast_until;
 
+enum class Pick { disk, data, out };    // what the browser's folder is for: a disk, the panel's of a standalone program
 struct Browser {
+    Pick pick = Pick::disk;
     bool mount;                     // a hard disk (else a disk for unit)
     int unit;
     std::string dir;
@@ -69,6 +72,13 @@ struct Browser {
     int cursor = 0, top = 0;
 } browser;
 std::string last_dir;
+
+// A program to be made one that runs on its own (the editor's Project menu)
+struct Standalone {
+    std::string program, data, out;
+    std::vector<std::string> told;      // what came of it
+    bool good = false;
+} standalone_program;
 
 struct Click {
     double at = 0;
@@ -310,6 +320,7 @@ std::string browser_item(int i)
 
 void start_browser(bool mount, int unit)
 {
+    browser.pick = Pick::disk;
     browser.mount = mount;
     browser.unit = unit;
     if (last_dir.empty()) {
@@ -324,6 +335,15 @@ void start_browser(bool mount, int unit)
     mode = Mode::browser;
 }
 
+void pick_folder(Pick pick, const std::string &from)
+{
+    browser.pick = pick;
+    browser.mount = true;               // (folders only)
+    browser.unit = -1;
+    browse(from);
+    mode = Mode::browser;
+}
+
 constexpr int ListRows = PRows - 7;
 
 void draw_browser()
@@ -331,7 +351,11 @@ void draw_browser()
     fill(PCol, PRow, PCols, PRows, Back);
     box(PCol, PRow, PCols, PRows);
     std::string title = " A folder as a hard disk ";
-    if (!browser.mount) {
+    if (browser.pick == Pick::data) {
+        title = " The folder of the program's files ";
+    } else if (browser.pick == Pick::out) {
+        title = " Where to make it ";
+    } else if (!browser.mount) {
         devices::UnitInfo info;
         devices::unit_info(browser.unit, info);
         title = std::string(" A folder as the disk of ") + info.name + ": ";
@@ -356,8 +380,17 @@ void draw_browser()
     text(PCol + 2, PRow + PRows - 2, "Up/Down, PageUp/PageDown: choose   Enter: open or use (a disk image too)   Backspace: up   Esc: back", Dim);
 }
 
+// The browser left: back to the panel it was opened from
+void leave_browser() { mode = browser.pick == Pick::disk ? Mode::panel : Mode::standalone; }
+
 void choose()
 {
+    if (browser.pick != Pick::disk) {
+        (browser.pick == Pick::data ? standalone_program.data : standalone_program.out) = browser.dir;
+        standalone_program.told.clear();
+        leave_browser();
+        return;
+    }
     last_dir = browser.dir;
     std::string spec = browser.dir;
     if (!browser.mount) {
@@ -390,6 +423,94 @@ void activate(int i)
         }
         std::string name = browser.folders[k];
         browse(browser.dir == "/" ? "/" + name : browser.dir + "/" + name);
+    }
+}
+
+// ---- a standalone program ------------------------------------------------------------
+
+std::string folder_of(const std::string &path)
+{
+    size_t slash = path.rfind('/');
+    return slash == std::string::npos ? "." : path.substr(0, slash ? slash : 1);
+}
+
+// A text in lines of n characters, cut at the spaces where there are any
+void tell(std::string s, size_t n)
+{
+    while (s.size() > n) {
+        size_t cut = s.rfind(' ', n);
+        if (cut == std::string::npos || cut < n / 2)
+            cut = n;
+        standalone_program.told.push_back(s.substr(0, cut));
+        s = "  " + s.substr(s[cut] == ' ' ? cut + 1 : cut);
+    }
+    standalone_program.told.push_back(s);
+}
+
+void draw_standalone()
+{
+    const Standalone &s = standalone_program;
+    fill(PCol, PRow, PCols, PRows, Back);
+    box(PCol, PRow, PCols, PRows);
+    text(PCol + 2, PRow, " Make a standalone program ", Select, Back);
+    const size_t width = size_t(PCols - 20);
+    int y = PRow + 2;
+    auto row = [&](const char *label, const std::string &value) {
+        text(PCol + 2, y, label, Dim);
+        text(PCol + 18, y, tail(value, width), Fg);
+        y += 2;
+    };
+    row("Program", shown(s.program));
+    row("Name", game::name_of(s.program));
+    row("Its files", s.data.empty() ? "only the program" : shown(s.data) + "  (all of the folder)");
+    row("Made in", shown(s.out));
+    text(PCol + 2, y, "If the program loads files, take the folder they are in along (D, or A for the", Dim);
+    text(PCol + 2, y + 1, "program's own): it will be the program's current folder.", Dim);
+    y += 3;
+    for (size_t i = 0; i < s.told.size() && y < PRow + PRows - 6; i++, y++)
+        text(PCol + 2, y, s.told[i], s.good ? Fg : Select, None, PCols - 4);
+    buttons.clear();
+    static const struct {
+        const char *label;
+        char key;
+        int row;
+    } actions[] = {{" All of the program's folder (A) ", 'A', 0}, {" Another folder (D) ", 'D', 0}, {" No files (N) ", 'N', 0},
+                   {" Make it (M) ", 'M', 1}, {" Make it in... (O) ", 'O', 1}, {" Close (Esc) ", 'X', 1}};
+    int x = PCol + 2, last = 0;
+    for (const auto &a : actions) {
+        if (a.row != last)
+            x = PCol + 2;
+        last = a.row;
+        const int row_at = PRow + PRows - 5 + 2 * a.row;
+        text(x, row_at, a.label, Fg, Button);
+        buttons.push_back({x, row_at, int(strlen(a.label)), 1, a.key});
+        x += int(strlen(a.label)) + 1;
+    }
+}
+
+void standalone_action(char key)
+{
+    Standalone &s = standalone_program;
+    if (key != 'X')
+        s.told.clear();
+    switch (key) {
+    case 'M': {
+        std::string made, notes, why;
+        s.good = game::make({s.program, "", s.data, s.out}, made, notes, why);
+        const size_t width = size_t(PCols - 4);
+        tell(s.good ? "Made " + shown(made) : "Not made: " + why, width);
+        for (size_t at = 0; at < notes.size();) {
+            size_t end = notes.find('\n', at);
+            tell("Note: " + notes.substr(at, end - at), width);
+            at = end + 1;
+        }
+        break;
+    }
+    case 'A': s.data = folder_of(s.program); break;
+    case 'D': pick_folder(Pick::data, s.data.empty() ? folder_of(s.program) : s.data); break;
+    case 'N': s.data.clear(); break;
+    case 'O': pick_folder(Pick::out, s.out); break;
+    case 'X': mode = Mode::off; break;
     }
 }
 
@@ -462,6 +583,15 @@ bool active() { return mode != Mode::off; }
 
 bool visible() { return mode != Mode::off || !hint_volume.empty() || (!toast.empty() && clock_seconds() < toast_until); }
 
+// The panel for this program (the host's path of it)
+void standalone(const char *program)
+{
+    standalone_program = {};
+    standalone_program.program = program;
+    standalone_program.out = folder_of(program);
+    mode = Mode::standalone;
+}
+
 void toggle()
 {
     mode = mode == Mode::off ? Mode::panel : Mode::off;
@@ -486,7 +616,20 @@ void key(int scancode, bool down)
             if (browser.dir != "/")
                 activate(1);
             break;
-        case KEscape: mode = Mode::panel; break;
+        case KEscape: leave_browser(); break;
+        }
+        return;
+    }
+    if (mode == Mode::standalone) {
+        switch (scancode) {
+        case KReturn:
+        case KEnterPad:
+        case KM: standalone_action('M'); break;
+        case KA: standalone_action('A'); break;
+        case KD: standalone_action('D'); break;
+        case KN: standalone_action('N'); break;
+        case KO: standalone_action('O'); break;
+        case KEscape: standalone_action('X'); break;
         }
         return;
     }
@@ -514,7 +657,13 @@ void mouse(int x, int y, int button, bool down)
     if (button != 1 || !down)
         return;
     double now = clock_seconds();
-    if (mode == Mode::panel) {
+    if (mode == Mode::standalone) {
+        for (const Rect &b : buttons)
+            if (col >= b.x && col < b.x + b.w && row == b.y) {
+                standalone_action(b.key);
+                return;
+            }
+    } else if (mode == Mode::panel) {
         for (const Rect &b : buttons)
             if (col >= b.x && col < b.x + b.w && row == b.y) {
                 action(b.key);
@@ -555,6 +704,8 @@ void draw(uint32_t *frame)
         draw_panel();
     else if (mode == Mode::browser)
         draw_browser();
+    else if (mode == Mode::standalone)
+        draw_standalone();
     if (!toast.empty() && clock_seconds() < toast_until) {
         fill(0, Rows - 2, Cols, 1, Good);
         text(1, Rows - 2, head(toast, size_t(Cols - 2)), Fg, Good);

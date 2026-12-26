@@ -8,7 +8,7 @@ AMOS Professional 2.00, François Lionet's BASIC for the Amiga, converted from
   compiler. It loads and runs the same `.AMOS` programs as the original.
 - **`amos` for Linux and macOS (x86-64)**: AMOS as a program of this computer, with an SDL2
   window, sound, and the disks as folders. `amos-player` runs a program on its
-  own (no editor), and `make game` bundles a program with it.
+  own (no editor), and the editor makes standalone programs with it.
 
 Both are checked against results recorded with the original binaries: 134
 test programs in an emulator for the Amiga build, the same programs (and the
@@ -232,14 +232,10 @@ Save keeps it (`[joystick] port1 = ...`, `port2 = ...`: `auto`, `none`, `keyboar
 docs/DEVICES.md has the plan for the rest (writing to images, Windows and macOS places); docs/BUILDING.md lists the other environment variables and what the host
 does not do as the Amiga does.
 
-`make game GAME=prog.AMOS DATA=folder NAME=mygame` makes `build/game/mygame`,
-a folder that runs on its own wherever it is put: the launcher `mygame`,
-`bin/amos-player`, the system files (2MB), and the program with the files of
-`DATA` (its current folder: what it loads by name).
-The extensions its programs use are checked first (every command must be one of
-the extension in that slot) and written into the bundle's `mygame.amos.conf`, so
-the player's own settings cannot change them. For a program made with other
-slots than the usual ones: `EXTENSIONS="20=AMOSPro_AMCAF.Lib"`.
+A program can be made one that runs on its own, for people without AMOS: Project → Make Standalone... in the
+editor, or `amos --bundle prog.AMOS --data folder --name mygame` (docs/MANUAL.md, section 9). From the source,
+`make game GAME=prog.AMOS DATA=folder NAME=mygame` makes `build/game/mygame`; for a program made with extensions
+in other slots than the usual ones: `EXTENSIONS="20=AMOSPro_AMCAF.Lib"`.
 
 ## Testing
 

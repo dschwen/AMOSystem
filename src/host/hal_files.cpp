@@ -14,6 +14,10 @@ bool window_shown();
 bool drops_pending();
 void disk_event(bool inserted);
 void hint(const char *volume);
+void message(const char *text);
+namespace overlay {
+void standalone(const char *program);
+}
 void run_tasks();
 void task_yield();
 bool in_task();
@@ -848,6 +852,16 @@ bool set_comment(const char *name, const char *)
 
 int32_t cli_number() { return 1; }
 void command_name(char *to, uint32_t size) { snprintf(to, size, "AMOSPro"); }
+void offer_standalone(const char *name)
+{
+    char *real = realpath(host_name(name), nullptr);
+    if (real)
+        amos::host::overlay::standalone(real);
+    else
+        amos::host::message("The program's file is not found: save it first");
+    free(real);
+}
+
 int launch(const char *name, int32_t)
 {
     DirLock l = lock(name, -2);

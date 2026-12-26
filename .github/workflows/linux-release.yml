@@ -50,6 +50,7 @@ jobs:
           amostok.tokenize_program('Open Out 1,"out.txt"\nPrint #1,"installed"\nClose 1\nSystem\n', t).save('/tmp/hi.AMOS')
           PY
           cd /tmp && AMOS_DISPLAY=none amos-player hi.AMOS && grep -q installed out.txt
+          (cd "$GITHUB_WORKSPACE" && AMOS_BIN=/usr/bin/amos AMOS_TREE=installed python3 tests/test_game.py)
           test -f /usr/share/applications/io.github.dschwen.amosystem.desktop
           sudo apt-get remove -y amos
           test ! -e /usr/bin/amos

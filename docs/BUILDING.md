@@ -30,15 +30,18 @@ Amiga too) runs a program only: no editor, no direct mode. The program
 starts as the editor's Run starts it (the default screen opened), its
 folder is the current one, and AMOS stops when it does: at its end, or at
 an error, which is told (the message from the editor's configuration) and
-gives the exit status 1. `make game` makes a folder that runs on its own
-wherever it is put: `NAME` (the launcher), `bin/amos-player`,
-`share/amos/AMOS` (APSystem and the interpreter's configuration, 2MB),
-`share/amos/game` (the program and the files of `DATA`). `tools/game_extensions.py`
-reads the extension commands in the tokens of its programs (a slot and an
-offset, nothing more), checks them against the extensions' tables and pins the
-slots in `NAME.amos.conf`, with a warning for each command not implemented yet;
-a program that does not fit its extensions stops `make game`. Text files that
+gives the exit status 1. Text files that
 `Line Input #` reads need AMOS's line ends, CR LF, as on the Amiga.
+
+**Standalone programs** (`src/host/game.cpp`; for users: MANUAL.md, section 9). The executable is the
+editor, the player and the bundler. It is a game when the folder `amos-game` is beside it (macOS:
+`Contents/Resources/amos-game`), with `game.conf` (`name`, `program`), `AMOS/` (the system files a program
+needs), `files/` (the program and its data) and `licenses/`. `amos --bundle prog.AMOS [--name] [--data]
+[--out]` and the editor's Project menu make one by copying what the running AMOS has. `make game` does the
+same with a release build and a tree like the packages'. The bundler reads the extension commands in the
+tokens of its programs (a slot and an offset, nothing more), checks them against the extensions' tables and
+pins the slots in the program's `.amos.conf`. `tests/test_game.py` makes and runs them (`AMOS_BIN`: with
+another executable); CI does so on the three systems.
 
 The installed `amos` (`PREFIX/bin/amos`, the AMOS tree in `PREFIX/share/amos/AMOS`)
 runs from any directory: it finds its tree from where the program is

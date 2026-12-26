@@ -8,6 +8,7 @@
 
 #include "core/guest_scratch.h"
 #include "main/main.h"
+#include "main/extension_tables.h"
 
 #include "core/amiga.h"
 #include "hal/system.h"
@@ -526,6 +527,32 @@ int library_init(uint32_t n)
 } // namespace
 
 namespace amos::boot {
+
+#if !defined(__mc68000__)
+const char *extension_name(int n) { return ports()[n].file; }
+
+const uint8_t *extension_image(const char *file)
+{
+    const Port *port = extension_port(file);
+    return port ? port->image : nullptr;
+}
+
+// (the commands that are not: tools/ext_gen.py)
+bool extension_implements(const char *file, uint16_t offset)
+{
+    static const struct {
+        const char *file;
+        uintptr_t offset;           // (as long as a pointer: those after it aligned, for macOS's linker)
+    } missing[] = {
+#include "tables/generated/third_party_missing.inc"
+        {nullptr, 0}};
+    const Port *port = extension_port(file);
+    for (const auto *m = missing; port && m->file; m++)
+        if (m->offset == offset && extension_port(m->file) == port)
+            return false;
+    return true;
+}
+#endif
 
 // An extension started again (Extreinit): its cold start, if it is loaded
 bool extension_start(uint32_t n) { return library_init(n) == 0; }

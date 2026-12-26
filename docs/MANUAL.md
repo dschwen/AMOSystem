@@ -6,6 +6,7 @@ This manual covers what the host computer adds to AMOS Professional:
 - disks and drives, made from folders and `.adf` images;
 - the Devices panel (F12) and joysticks;
 - the system clipboard;
+- making a program that runs on its own;
 - the settings file and where AMOS keeps its files.
 
 The AMOS language and the editor work as in the original AMOS Professional manual. Differences
@@ -313,6 +314,7 @@ How paths are written:
 | `--port1`, `--port2` `auto\|none\|keyboard\|padN` | the joysticks |
 | `--extension SLOT=FILE` | an extension in a slot (1 to 26); an empty FILE frees the slot |
 | `--open-document file` | open a program in the editor without running it |
+| `--bundle prog.AMOS` | make a program that runs on its own (section 9), with `--name`, `--data` and `--out` |
 
 ### Where AMOS keeps its files
 
@@ -368,7 +370,51 @@ error ("This command is not available in this version of the extension"). Progra
 still list, edit and save correctly. `docs/THIRD-PARTY-EXTENSIONS.md` has the plan and
 `data/extensions/*.json` says which command is done.
 
-## 9. The differences at a glance
+## 9. Programs that run on their own
+
+A finished program can be given to people who do not have AMOS. In the editor, save it and choose
+**Project → Make Standalone...**
+
+| Key, button | |
+|---|---|
+| `A` | take all of the program's folder along |
+| `D` | take another folder along |
+| `N` | take no files, only the program |
+| `O` | the folder to make it in (at first, the program's) |
+| `M`, Return | make it |
+| Esc | close |
+
+If the program loads files (pictures, music, banks, other programs), take the folder they are in
+along: it is the program's current folder, and `START:`. AMOS cannot tell which files a program will
+load, so everything in that folder is copied, except hidden files and standalone programs made before.
+
+What is made is named after the program and is for the system AMOS runs on:
+
+| | |
+|---|---|
+| **Windows** | a folder with `NAME.exe`, `SDL2.dll` and the folder `amos-game`. Give all of it, as a ZIP for example |
+| **macOS** | the application `NAME.app`. It is not notarized by Apple, so a downloaded copy has to be allowed once, as AMOS itself (section 1) |
+| **Linux** | a folder with the program `NAME` and the folder `amos-game`. The other computer needs SDL2 (`libsdl2-2.0-0`) |
+
+- It can be put anywhere. The files the program writes stay in its folder; where that cannot be
+  written to, and always on macOS, it works in a copy for each user: `~/.local/share/amos-games/NAME`,
+  `~/Library/Application Support/AMOS Games/NAME` or `%LOCALAPPDATA%\AMOS Games\NAME`. A new version of
+  the program brings its files up to date there, but leaves those the program wrote.
+- Making it again replaces the one made before, with the files the program wrote in it. A folder of
+  that name that is something else is never touched.
+- It has its own settings and disks, apart from those of an AMOS on the same computer. Settings that
+  belong to the program (full screen, joysticks) can be in a profile, `NAME.amos.conf` beside the
+  program (section 7).
+- The extensions it uses are checked and written down with it. It is not made if a program in it has a
+  command that the extension in its slot does not have.
+
+From the command line, the same:
+
+```
+amos --bundle MyGame.AMOS --data MyGameFiles --name "My Game" --out finished
+```
+
+## 10. The differences at a glance
 
 | | **Windows** | **macOS** | **Linux** |
 |---|---|---|---|
@@ -388,7 +434,7 @@ The rest is the same on all three systems:
 - the F12 panel, drag and drop of folders and `.adf` images, disk images, the library;
 - joysticks, profiles and the command-line options.
 
-## 10. Not there yet
+## 11. Not there yet
 
 - Writing to `.adf` images, and creating new blank floppies (images are read-only for now).
 - Hard disk images (`.hdf`): use a folder as the hard disk.

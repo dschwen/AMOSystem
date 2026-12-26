@@ -117,7 +117,7 @@ FONTS = ~/amiga/Fonts
 ```
 
 A **profile** is the same file for one program (`MyGame.amos.conf` beside it,
-or in a bundle made by `make game`), which wins over the user's. Order: command
+or in a standalone program), which wins over the user's. Order: command
 line, profile, user, defaults. `AMOS_DEVICES` and `AMOS_ASSIGNS` keep
 working (they are what the tests use).
 

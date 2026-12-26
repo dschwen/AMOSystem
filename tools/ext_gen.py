@@ -314,6 +314,7 @@ def splice(text, tag, body):
 
 def generate(check=False, sync=True):
     outputs, owners = {}, {}
+    missing = []
     declarations, functions, entries, relocate, labels_cpp, labels_h, m68k = [], [], [], [], [], [], []
     for key, info in EXTENSIONS.items():
         manifest = json.loads(manifest_path(key).read_text())
@@ -338,6 +339,8 @@ def generate(check=False, sync=True):
         elif not check:                                     # (all of them are implemented)
             (ROOT / stub_file).unlink(missing_ok=True)
             (ROOT / f'src/runtime/bindings/ext_{key}_stubs.inc').unlink(missing_ok=True)
+        missing += [f'        {{"{info["file"]}", {c["offset"]}}},     // {c["name"]}' for c in manifest['commands']
+                    if c['status'] == 'stub']
         for c in cmds:
             owners[c['symbol']] = stub_file if c['status'] == 'stub' else c['source']
             if c['status'] != 'stub' and not c['source']:
@@ -368,6 +371,9 @@ def generate(check=False, sync=True):
     guard = '#if !defined(__mc68000__) || defined(AMOS_THIRD_PARTY)\n'
     outputs[ROOT / 'src/tables/generated/third_party_entries.inc'] = guard + '\n'.join(entries) + '\n#endif\n'
     outputs[ROOT / 'src/tables/generated/third_party_relocate.inc'] = guard + '\n'.join(relocate) + '\n#endif\n'
+    outputs[ROOT / 'src/tables/generated/third_party_missing.inc'] = (
+        '// Written by tools/ext_gen.py: the commands that are not implemented, by their place in the token table\n'
+        + ''.join(m + '\n' for m in missing))
     for path, tag, lines in ((ROOT / 'src/tables/labels.cpp', 'labels', labels_cpp),
                              (ROOT / 'src/tables/labels.h', 'labels', labels_h)):
         outputs[path] = splice(outputs.get(path, path.read_text()), tag, guard + '\n'.join(lines) + '\n#endif\n')

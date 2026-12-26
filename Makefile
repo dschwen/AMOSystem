@@ -193,6 +193,10 @@ $(HOST)/obj/src/host/installed_state.o: src/host/installed_state.cpp src/host/in
 	@mkdir -p $(dir $@)
 	$(HOST_CXX) $(filter-out -fpack-struct=2,$(HOST_FLAGS)) -c -o $@ $<
 
+$(HOST)/obj/src/host/game.o: src/host/game.cpp src/host/game.h src/main/extension_tables.h src/host/devices.h $(HOST_STAMP)
+	@mkdir -p $(dir $@)
+	$(HOST_CXX) $(filter-out -fpack-struct=2,$(HOST_FLAGS)) -c -o $@ $<
+
 $(HOST)/obj/src/host/windows_memory.o: src/host/windows_memory.cpp src/host/windows_memory.h $(HOST_STAMP)
 	@mkdir -p $(dir $@)
 	$(HOST_CXX) $(filter-out -fpack-struct=2,$(HOST_FLAGS)) -c -o $@ $<
@@ -339,33 +343,20 @@ host-check:
 clean:
 	rm -rf $(BUILD)
 
-# A game for this computer: make game GAME=prog.AMOS [DATA=directory]
-# [NAME=name] [EXTENSIONS="SLOT=FILE ..."] makes build/game/NAME, which runs on its own wherever it is
-# put: NAME (the launcher), bin/amos-player (AMOS run only: no editor, no
-# direct mode, it stops when the program does), share/amos/AMOS (the
-# system files, without the examples and tools), share/amos/game (the
-# program, and the files of DATA it loads: its START: and current folder).
-# The extensions its programs use are checked and written into its settings
-# (NAME.amos.conf: tools/game_extensions.py)
+# A program that runs on its own, for this computer: make game GAME=prog.AMOS [DATA=directory] [NAME=name]
+# [EXTENSIONS="SLOT=FILE ..."] makes build/game/NAME (on macOS NAME.app). AMOS does it itself, as an installed one
+# does (amos --bundle, src/host/game.cpp); here it is given a tree like a package's.
 NAME ?= $(basename $(notdir $(GAME)))
-GAMEDIR := $(BUILD)/game/$(NAME)
+GAMETREE := $(BUILD)/game-tree
 game: host-release dist
 	@test -n "$(GAME)" -a -f "$(GAME)" || { echo "make game GAME=prog.AMOS [DATA=dir] [NAME=name]"; exit 1; }
-	rm -rf $(GAMEDIR)
-	install -d $(GAMEDIR)/bin $(GAMEDIR)/share/amos/AMOS $(GAMEDIR)/share/amos/game
-	install -m 755 $(BUILD)/host-release/amos $(GAMEDIR)/bin/amos-player
-	cp -a $(DIST)/APSystem $(GAMEDIR)/share/amos/AMOS/
-	rm -f $(GAMEDIR)/share/amos/AMOS/APSystem/*.info $(GAMEDIR)/share/amos/AMOS/APSystem/APCmp \
-		$(GAMEDIR)/share/amos/AMOS/APSystem/*Compiler* $(GAMEDIR)/share/amos/AMOS/APSystem/Header_*
-	cp -a $(DIST)/AMOSPro_Interpreter_Config $(GAMEDIR)/share/amos/AMOS/
-	cp "$(GAME)" $(GAMEDIR)/share/amos/game/$(NAME).AMOS
-	$(if $(DATA),cp -a "$(DATA)"/. $(GAMEDIR)/share/amos/game/)
-	$(PYTHON) tools/game_extensions.py $(GAMEDIR)/share/amos/game "$(NAME)" --config $(DIST)/AMOSPro_Interpreter_Config \
-		--profile "$(basename $(GAME)).amos.conf" $(EXTENSIONS) \
-		|| { rm -rf $(GAMEDIR); exit 1; }
-	printf '#!/bin/sh\n# $(NAME): an AMOS program, run by AMOS'"'"'s player\nhere=$$(dirname "$$(readlink -f "$$0")")\ncd "$$here/share/amos/game" && exec "$$here/bin/amos-player" "$$here/share/amos/game/$(NAME).AMOS" "$$@"\n' > $(GAMEDIR)/$(NAME)
-	chmod 755 $(GAMEDIR)/$(NAME)
-	@echo "made $(GAMEDIR): run $(GAMEDIR)/$(NAME)"
+	rm -rf $(GAMETREE)
+	install -d $(GAMETREE)/AMOS $(GAMETREE)/licenses
+	cp -a $(DIST)/APSystem $(GAMETREE)/AMOS/
+	$(PYTHON) tools/ext_config.py $(DIST)/AMOSPro_Interpreter_Config $(GAMETREE)/AMOS/AMOSPro_Interpreter_Config
+	cp LICENSE $(GAMETREE)/licenses/
+	AMOS_HOME="$(CURDIR)/$(GAMETREE)/AMOS" $(BUILD)/host-release/$(HOST_EXE) --bundle "$(GAME)" --name "$(NAME)" \
+		$(if $(DATA),--data "$(DATA)") --out $(BUILD)/game $(foreach e,$(EXTENSIONS),--extension $(e))
 
 # macOS distribution: build on macOS with Command Line Tools and SDL2.framework.
 # MACOS_PKG_ARCH=arm64: the native Apple Silicon app (x86_64: the Intel one; both with the guest's

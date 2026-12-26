@@ -20,6 +20,9 @@
 #include "core/amiga.h"
 #include "lib/menus.h"
 #include "hal/system.h"
+#include "hal/files.h"
+
+#include <string.h>
 
 using namespace amos;
 using namespace amos::ed;
@@ -33,6 +36,10 @@ constexpr uint16_t HiddenMax = 12;              // EdM_HiddenMax
 constexpr uint16_t UserCommands = 115, UserLong = 16, UserMax = 20;
 constexpr uint16_t HiddenCommands = 184;
 constexpr uint16_t EcEdit = 9;
+constexpr uint8_t ProjectMenu = 2;              // its place in the menu bar
+#if !defined(__m68k__)
+constexpr uint8_t MakeStandalone = 0x80;        // (an entry of the host's, as the clipboard's: ClipboardCommand)
+#endif
 constexpr uint16_t BtInsert = 10;
 constexpr uint8_t EtAIns = 1 << 1;
 constexpr uint8_t Shf = 0x03, Ctr = 0x08, Alt = 0x30, Ami = 0xC0;
@@ -505,7 +512,7 @@ bool menu_init()
     }
     uint32_t size = HiddenMax * 8 * 5 + 16 + UserMax * 8 + 8 + peek_l(ptr<uint8_t>(d.EdM_Definition - 4)) + 16;
 #if !defined(__m68k__)
-    size += 4 * 8;
+    size += 5 * 8;
 #endif
     d.EdM_TableSize = size;
     d.EdM_Table = memory(size, true);
@@ -582,6 +589,25 @@ bool menu_init()
         }
         d.EdM_Keys = keys;
     }
+    // Make Standalone (host/overlay.cpp), after the last item of the Project menu
+    uint8_t last = 0;
+    for (const uint8_t *t = ptr<uint8_t>(d.EdM_Table); t < table; t += 8)
+        if (t[0] == ProjectMenu && t[1] > last)
+            last = t[1];
+    if (last) {
+        uint8_t *b = ptr<uint8_t>(d.Ed_BufT);
+        const uint8_t def[8] = {'1', '3', '0', '1', '0' + ProjectMenu, uint8_t('0' + last + 1), '0', '0'};
+        memcpy(b, def, sizeof def);
+        static const char label[] = " Make Standalone...      ";   // (as wide as the others with their keys)
+        memcpy(b + 16, label, sizeof label);
+        auto keys = d.EdM_Keys;
+        d.EdM_Keys = 0;
+        uint8_t *entry = table;
+        make_object(b, table, b + 16);
+        entry[6] = MakeStandalone;
+        entry[7] = 0xFF;
+        d.EdM_Keys = keys;
+    }
 #endif
     d.EdM_TableAMOS = address(table);
     branch_amos();
@@ -593,6 +619,19 @@ bool menu_init()
 } // namespace amos::ed
 
 namespace {
+
+#if !defined(__m68k__)
+// The program of the window made one that runs on its own: the one on the disk, so it has to be saved
+void make_standalone()
+{
+    tokenise_current_line();
+    const Program &p = program();
+    if (!p.Prg_NamePrg[0] || p.Prg_Change)
+        hal::clipboard_message("Save the program first: a standalone program is made of its file");
+    else
+        hal::offer_standalone(reinterpret_cast<const char *>(+p.Prg_NamePrg));
+}
+#endif
 
 // EdM_Error: the menu could not be opened
 void menu_error()
@@ -1062,7 +1101,10 @@ void ed_menu_fn(AllRegs *r)
     Choice c = menu_choice(true);
 #if !defined(__m68k__)
     if (c.result > 0 && c.entry[7] == 0xFF) {
-        system_clipboard_command(static_cast<hal::ClipboardCommand>(c.entry[6]));
+        if (c.entry[6] == MakeStandalone)
+            make_standalone();
+        else
+            system_clipboard_command(static_cast<hal::ClipboardCommand>(c.entry[6]));
         r->d[0] = 0;
         return;
     }

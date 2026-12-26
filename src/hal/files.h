@@ -69,5 +69,9 @@ void delay(int32_t ticks);                              // in 50ths of a second
 int32_t cli_number();
 void command_name(char *to, uint32_t size);
 int launch(const char *name, int32_t stack);
+#if !defined(__mc68000__)
+// The panel that makes a program (its name as AMOS knows it) one that runs on its own (host/game.h)
+void offer_standalone(const char *name);
+#endif
 
 } // namespace amos::hal

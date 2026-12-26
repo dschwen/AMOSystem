@@ -11,6 +11,8 @@ on:
       - 'v*'
     branches: [guest-bias, cpp-conversion]
     paths:
+      - 'src/host/game.cpp'
+      - 'tests/test_game.py'
       - 'tools/package_macos.py'
       - 'examples/**'
       - 'packaging/macos/**'
@@ -64,6 +66,12 @@ jobs:
           ls -l build/packages
       - name: Package tests
         run: python3 -m unittest discover -s tests -p test_package_macos.py
+      - name: The application makes a program that runs on its own (with its SDL2, signed)
+        run: |
+          app="$(ls -d "$PWD"/build/packages/*-stage/*.app | head -1)"
+          AMOS_BIN="$app/Contents/MacOS/amos" AMOS_TREE=installed python3 tests/test_game.py -v > game.log 2>&1 || {
+            tail -30 game.log | while read -r line; do echo "::error::${line:0:1200}"; done; exit 1; }
+          tail -4 game.log
       - uses: actions/upload-artifact@v4
         with:
           name: amos-${{ env.VERSION }}-macos-${{ matrix.arch }}

@@ -38,6 +38,7 @@
 #include <vector>
 #include "host/cxx.h"
 #include "host/devices.h"
+#include "host/game.h"
 #include <sys/stat.h>
 #if defined(__APPLE__)
 #pragma pack(push,16)
@@ -95,6 +96,7 @@ void *amos_thread(void *)
 
 namespace amos::host {
 void display_save(const char *path);
+void window_title(const char *title);        // sdl.cpp
 bool startup_document(unsigned milliseconds, char *document, size_t size);   // sdl.cpp: the program Finder opened us with
 }
 
@@ -280,9 +282,23 @@ int main(int argc, char **argv)
 #if defined(_WIN32)
     if (start) for (char *p = start; *p; p++) if (*p == '\\') *p = '/';
 #endif
-    std::string home = find_home();
+    // a program that runs on its own: its files are its AMOS (host/game.h)
+    const bool a_game = host::game::is_game();
+    host::game::Game game;
+    if (a_game) {
+        std::string why;
+        if (!host::game::open(game, why)) {
+            fprintf(stderr, "amos: %s\n", why.c_str());
+            free(start);
+            return 1;
+        }
+        setenv("AMOS_HOME", game.home.c_str(), 1);
+        host::window_title(game.name.c_str());
+    }
+    std::string home = a_game ? game.home : find_home();
+    const std::string installed = home;
 #if defined(_WIN32)
-    if (!home.empty()) {
+    if (!home.empty() && !a_game) {
         char *working = host::windows::prepare_installed_state(home.c_str());
         if (!working) {
             fprintf(stderr, "amos: could not prepare per-user configuration\n");
@@ -295,7 +311,7 @@ int main(int argc, char **argv)
 #endif
 #if defined(__APPLE__)
     // Bundled defaults remain immutable, including when launched from a DMG.
-    if (!(getenv("AMOS_HOME") && *getenv("AMOS_HOME")) &&
+    if (!a_game && !(getenv("AMOS_HOME") && *getenv("AMOS_HOME")) &&
         home.ends_with("/Resources/AMOS")) {
         char *working = host::prepare_macos_state(home.c_str());
         if (!working) { fprintf(stderr, "amos: could not prepare per-user macOS resources\n"); free(start); return 1; }
@@ -305,7 +321,7 @@ int main(int argc, char **argv)
 #if !defined(_WIN32) && !defined(__APPLE__)
     // An installed package (/usr/share/amos/AMOS) is read-only: run in a per-user copy of it.
     // A tree that can be written to (a build, ~/.local, AMOS_HOME) runs where it is.
-    if (!home.empty() && !(getenv("AMOS_HOME") && *getenv("AMOS_HOME")) && access(home.c_str(), W_OK) != 0) {
+    if (!a_game && !home.empty() && !(getenv("AMOS_HOME") && *getenv("AMOS_HOME")) && access(home.c_str(), W_OK) != 0) {
         char *working = host::prepare_linux_state(home.c_str());
         if (!working) { fprintf(stderr, "amos: could not prepare the per-user AMOS tree\n"); free(start); return 1; }
         home = working; free(working);
@@ -326,6 +342,7 @@ int main(int argc, char **argv)
     // the CLI's command line: the arguments, a newline. A program of the host's file system
     // (prog.AMOS, ../x/prog.AMOS, /home/me/prog.AMOS) is START:prog.AMOS
     char *p = command;
+    host::game::set_trees(installed, home);
     // amos-player: AMOSPro's -r, the program run only (no editor, no
     // direct mode: AMOS stops when it does)
     std::string self = argv[0];
@@ -336,13 +353,21 @@ int main(int argc, char **argv)
     }
     if (self.size() > 4 && self.substr(self.size() - 4) == ".exe") self.resize(self.size() - 4);
 #endif
-    if (self.substr(self.rfind('/') + 1) == "amos-player") {
+    const bool player = a_game || self.substr(self.rfind('/') + 1) == "amos-player";
+    if (player) {
         memcpy(p, "-r ", 3);
         p += 3;
     }
     std::string open_document;
     bool first = true;
     std::vector<std::string> args(argv + 1, argv + argc);
+    if (a_game) {
+        // (Finder's process serial number is not for the program)
+        std::erase_if(args, [](const std::string &a) { return a.compare(0, 5, "-psn_") == 0; });
+        args.insert(args.begin(), game.program);
+    }
+    host::game::Request bundle;         // --bundle prog.AMOS [--name NAME] [--data FOLDER] [--out FOLDER]
+    bool bundle_said = false;
 #if defined(__APPLE__)
     {
         // Finder starts an application with no arguments and tells it its document by an event
@@ -350,7 +375,7 @@ int main(int argc, char **argv)
         bool plain = true;
         for (const std::string &a : args)
             plain = plain && a.compare(0, 5, "-psn_") == 0;
-        if (plain && self.find(".app/Contents/MacOS/") != std::string::npos) {
+        if (plain && !a_game && self.find(".app/Contents/MacOS/") != std::string::npos) {
             char document[4096];
             if (host::startup_document(250, document, sizeof document))
                 args = {"--open-document", document};
@@ -404,6 +429,20 @@ int main(int argc, char **argv)
             } else if (i + 1 < count) {
                 value = args[++i];
             }
+            if (name == "bundle" || name == "data" || name == "out" || name == "name") {
+                std::string &to = name == "bundle" ? bundle.program : name == "data" ? bundle.data
+                                  : name == "out" ? bundle.out : bundle.name;
+#if defined(_WIN32)
+                if (name != "name")
+                    for (char &c : value) if (c == '\\') c = '/';
+                const bool rooted = value.size() > 1 && (value[0] == '/' || value[1] == ':');
+#else
+                const bool rooted = !value.empty() && value[0] == '/';
+#endif
+                to = name == "name" || rooted ? value : start_dir + "/" + value;
+                bundle_said = true;
+                continue;
+            }
             if (!host::devices::option(name.c_str(), value.c_str())) {
                 fprintf(stderr, "amos: unknown option %s\n", arg.c_str());
                 return 1;
@@ -431,6 +470,9 @@ int main(int argc, char **argv)
                     arg = absolute.substr(slash + 1);
                 }
                 arg = "START:" + arg;
+                // (AMOS's command line: a name with spaces in quotes)
+                if (arg.find(' ') != std::string::npos && arg.find('"') == std::string::npos)
+                    arg = "\"" + arg + "\"";
             }
         }
         size_t n = arg.size();
@@ -442,8 +484,30 @@ int main(int argc, char **argv)
         memcpy(p, arg.data(), n);
         p += n;
     }
+    if (bundle_said) {
+        if (bundle.program.empty()) {
+            fprintf(stderr, "amos: --bundle prog.AMOS [--name NAME] [--data FOLDER] [--out FOLDER]\n");
+            return 1;
+        }
+        if (bundle.out.empty())
+            bundle.out = start_dir;
+        host::devices::set_program(bundle.program.c_str());     // (its settings: the slots of its extensions)
+        std::string made, notes, why;
+        const bool good = host::game::make(bundle, made, notes, why);
+        for (size_t at = 0; at < notes.size();) {
+            size_t end = notes.find('\n', at);
+            fprintf(stderr, "amos: %s\n", notes.substr(at, end - at).c_str());
+            at = end + 1;
+        }
+        if (!good) {
+            fprintf(stderr, "amos: %s\n", why.c_str());
+            return 1;
+        }
+        printf("made %s\n", made.c_str());
+        return 0;
+    }
     if (!open_document.empty()) {
-        if (!first || self.substr(self.rfind('/') + 1) == "amos-player") {
+        if (!first || player) {
             fprintf(stderr, "amos: --open-document cannot be combined with program execution\n");
             return 1;
         }
