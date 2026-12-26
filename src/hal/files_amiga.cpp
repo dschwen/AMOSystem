@@ -103,6 +103,23 @@ bool string_to_date(const char *date, const char *time, Stamp &to)
     to = {d.dat_Stamp.ds_Days, d.dat_Stamp.ds_Minute, d.dat_Stamp.ds_Tick};
     return true;
 }
+int32_t cli_number() { return reinterpret_cast<struct Process *>(find_task(nullptr))->pr_TaskNum; }
+void command_name(char *to, uint32_t size)
+{
+    to[0] = 0;
+    if (cli_number())
+        GetProgramName(to, size);
+}
+int launch(const char *name, int32_t stack)
+{
+    BPTR segments = LoadSeg(name);
+    if (!segments)
+        return 1;
+    if (CreateProc(name, 0, segments, stack))
+        return 0;
+    UnLoadSeg(segments);
+    return 2;
+}
 DirLock create_dir(const char *name) { return DirLock(CreateDir(name)); }
 bool execute(const char *command, File input, File output) { return Execute(command, BPTR(input), BPTR(output)); }
 void delay(int32_t ticks) { Delay(ticks); }

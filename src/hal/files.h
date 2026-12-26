@@ -63,4 +63,11 @@ DirLock create_dir(const char *name);
 bool execute(const char *command, File input, File output);
 void delay(int32_t ticks);                              // in 50ths of a second
 
+
+// The number of the CLI AMOS was started in (0: none), the name it was started by; another program started
+// beside AMOS: 0 done, 1 there is no such file, 2 it does not start
+int32_t cli_number();
+void command_name(char *to, uint32_t size);
+int launch(const char *name, int32_t stack);
+
 } // namespace amos::hal

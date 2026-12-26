@@ -348,6 +348,9 @@ void *allocate_at(uint32_t size, void *where)
     return where;
 }
 
+uint16_t processor() { return 3; }                  // (a 68020, as an A1200's)
+void set_display_rate(int32_t) {}                   // (the picture is the window's)
+void reset_computer() { _exit(0); }
 Task *find_task(const char *name) { return name ? nullptr : &the_process().pr_Task; }
 void signal(Task *, uint32_t) {}
 static uint32_t the_requester_window;

@@ -374,6 +374,8 @@ uint32_t temp_buffer(uint32_t size);        // ResTempBuffer: its address, 0 (no
 void recop();                               // ReCop: the copper lists computed again
 void ask_dir();                             // AskDir: the current directory at Buffer+384
 void ask_dir2(uint32_t lock);               // AskDir2: the directory of the lock (unlocked)
+// An extension started again (main/libraries.cpp)
+bool extension_start(uint32_t n);
 } // namespace boot
 
 // Big-endian memory access. The Amiga is big-endian and AMOS data is

@@ -25,7 +25,8 @@
 using namespace amos;
 
 namespace amos::host {
-TextFont *font_open(const char *name, uint16_t size);
+TextFont *font_open(const char *name, uint16_t size, bool disk);
+TextFont *font_of_bank(const uint8_t *bank);
 void font_close(TextFont *font);
 }
 
@@ -645,10 +646,11 @@ void set_font(RastPort *rp, TextFont *font)
     rp->TxBaseline = font->tf_Baseline;
 }
 
-TextFont *open_font(TextAttr *attr, bool)
+TextFont *open_font(TextAttr *attr, bool disk)
 {
-    return host::font_open(reinterpret_cast<const char *>(attr->ta_Name), attr->ta_YSize);
+    return host::font_open(reinterpret_cast<const char *>(attr->ta_Name), attr->ta_YSize, disk);
 }
+TextFont *bank_font(uint8_t *bank) { return host::font_of_bank(bank); }
 
 void close_font(TextFont *font) { host::font_close(font); }
 

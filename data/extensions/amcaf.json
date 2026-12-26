@@ -383,8 +383,8 @@
    "routine": 100,
    "terminator": 255,
    "symbol": "amcaf_disk_type",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 736,
@@ -423,8 +423,8 @@
    "routine": 220,
    "terminator": 255,
    "symbol": "amcaf_open_workbench",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 810,
@@ -473,8 +473,8 @@
    "routine": 208,
    "terminator": 255,
    "symbol": "amcaf_set_ntsc",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 890,
@@ -483,8 +483,8 @@
    "routine": 209,
    "terminator": 255,
    "symbol": "amcaf_set_pal",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 904,
@@ -563,8 +563,8 @@
    "routine": 276,
    "terminator": 255,
    "symbol": "amcaf_rnc_unpack",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 1040,
@@ -583,8 +583,8 @@
    "routine": 215,
    "terminator": 255,
    "symbol": "amcaf_reset_computer",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1070,
@@ -653,8 +653,8 @@
    "routine": 108,
    "terminator": 255,
    "symbol": "amcaf_file_copy",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1184,
@@ -683,8 +683,8 @@
    "routine": 235,
    "terminator": 254,
    "symbol": "amcaf_pptodisk_2",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 1222,
@@ -693,8 +693,8 @@
    "routine": 234,
    "terminator": 254,
    "symbol": "amcaf_pptodisk_3",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 1234,
@@ -703,8 +703,8 @@
    "routine": 236,
    "terminator": 255,
    "symbol": "amcaf_ppunpack",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 1252,
@@ -713,8 +713,8 @@
    "routine": 237,
    "terminator": 255,
    "symbol": "amcaf_ppfromdisk",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 1272,
@@ -753,8 +753,8 @@
    "routine": 173,
    "terminator": 255,
    "symbol": "amcaf_io_error_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1330,
@@ -823,8 +823,8 @@
    "routine": 142,
    "terminator": 254,
    "symbol": "amcaf_change_font_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 1456,
@@ -833,8 +833,8 @@
    "routine": 143,
    "terminator": 254,
    "symbol": "amcaf_change_font_2",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 1466,
@@ -843,8 +843,8 @@
    "routine": 144,
    "terminator": 255,
    "symbol": "amcaf_change_font_3",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 1478,
@@ -853,8 +853,8 @@
    "routine": 145,
    "terminator": 255,
    "symbol": "amcaf_font_style",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 1494,
@@ -893,8 +893,8 @@
    "routine": 216,
    "terminator": 255,
    "symbol": "amcaf_cpu",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1560,
@@ -903,8 +903,8 @@
    "routine": 217,
    "terminator": 255,
    "symbol": "amcaf_fpu",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1570,
@@ -913,8 +913,8 @@
    "routine": 221,
    "terminator": 254,
    "symbol": "amcaf_launch_1",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1584,
@@ -923,8 +923,8 @@
    "routine": 222,
    "terminator": 255,
    "symbol": "amcaf_launch_2",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 1594,
@@ -1433,8 +1433,8 @@
    "routine": 24,
    "terminator": 255,
    "symbol": "amcaf_audio_free",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2422,
@@ -1473,8 +1473,8 @@
    "routine": 339,
    "terminator": 255,
    "symbol": "amcaf_amos_task",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2484,
@@ -1483,8 +1483,8 @@
    "routine": 341,
    "terminator": 255,
    "symbol": "amcaf_amos_cli",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2498,
@@ -1493,8 +1493,8 @@
    "routine": 340,
    "terminator": 255,
    "symbol": "amcaf_command_name_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2518,
@@ -1503,8 +1503,8 @@
    "routine": 342,
    "terminator": 255,
    "symbol": "amcaf_tool_types_s",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2536,
@@ -1563,8 +1563,8 @@
    "routine": 134,
    "terminator": 255,
    "symbol": "amcaf_extdefault",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2654,
@@ -1573,8 +1573,8 @@
    "routine": 135,
    "terminator": 255,
    "symbol": "amcaf_extremove",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2670,
@@ -1583,8 +1583,8 @@
    "routine": 136,
    "terminator": 255,
    "symbol": "amcaf_extreinit",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 2686,
@@ -2043,8 +2043,8 @@
    "routine": 137,
    "terminator": 255,
    "symbol": "amcaf_imploder_unpack",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 3746,
@@ -2053,8 +2053,8 @@
    "routine": 138,
    "terminator": 255,
    "symbol": "amcaf_imploder_load",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_pack.cpp"
   },
   {
    "offset": 3768,
@@ -2083,8 +2083,8 @@
    "routine": 214,
    "terminator": 255,
    "symbol": "amcaf_write_cli",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 3816,
@@ -2473,8 +2473,8 @@
    "routine": 141,
    "terminator": 255,
    "symbol": "amcaf_change_print_font",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 4536,
@@ -2513,8 +2513,8 @@
    "routine": 211,
    "terminator": 255,
    "symbol": "amcaf_cop_pos",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 4590,
@@ -2523,8 +2523,8 @@
    "routine": 139,
    "terminator": 255,
    "symbol": "amcaf_make_bank_font",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 4612,
@@ -2533,8 +2533,8 @@
    "routine": 140,
    "terminator": 255,
    "symbol": "amcaf_change_bank_font",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_fonts.cpp"
   },
   {
    "offset": 4636,
@@ -3053,8 +3053,8 @@
    "routine": 17,
    "terminator": 255,
    "symbol": "amcaf_xfire",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 5580,
@@ -3333,8 +3333,8 @@
    "routine": 106,
    "terminator": 255,
    "symbol": "amcaf_sload",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 6070,
@@ -3343,8 +3343,8 @@
    "routine": 107,
    "terminator": 255,
    "symbol": "amcaf_ssave",
-   "status": "stub",
-   "source": ""
+   "status": "implemented",
+   "source": "src/ext/amcaf_system.cpp"
   },
   {
    "offset": 6086,

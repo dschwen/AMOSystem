@@ -93,6 +93,12 @@ bool timer_start(void (*tick)(), uint32_t microseconds);
 void timer_change(uint32_t microseconds);
 void timer_stop();
 
+// The processor (exec's AttnFlags); the display's rate, 50 or 60 a second; the computer started again (another
+// host: AMOS ends)
+uint16_t processor();
+void set_display_rate(int32_t hertz);
+void reset_computer();
+
 // The priority of the task AMOS runs in (-128 to 20; the host has no tasks to give one to)
 void set_task_priority(int32_t priority);
 

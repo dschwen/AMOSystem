@@ -846,6 +846,17 @@ bool set_comment(const char *name, const char *)
     return true;
 }
 
+int32_t cli_number() { return 1; }
+void command_name(char *to, uint32_t size) { snprintf(to, size, "AMOSPro"); }
+int launch(const char *name, int32_t)
+{
+    DirLock l = lock(name, -2);
+    if (!l)
+        return 1;
+    unlock(l);
+    return 2;           // (an Amiga program does not run here)
+}
+
 // (the clock on the wall, as the Amiga's)
 Stamp date_stamp()
 {

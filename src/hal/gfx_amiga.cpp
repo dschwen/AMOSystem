@@ -61,6 +61,20 @@ uint32_t text_length(RastPort *rp, const char *s, uint32_t length) { return Text
 void set_font(RastPort *rp, TextFont *font) { SetFont(rp, font); }
 TextFont *open_font(TextAttr *attr, bool disk) { return disk ? OpenDiskFont(attr) : OpenFont(attr); }
 void close_font(TextFont *font) { CloseFont(font); }
+TextFont *bank_font(uint8_t *bank)
+{
+    TextFont *f = reinterpret_cast<TextFont *>(bank + 24);
+    auto part = [bank](int at) { return amos::peek_l(bank + at) ? bank + amos::peek_l(bank + at) : nullptr; };
+    f->tf_Flags = UBYTE((f->tf_Flags & ~FPF_DISKFONT & ~0x80) | FPF_ROMFONT);
+    f->tf_Message.mn_Node.ln_Succ = f->tf_Message.mn_Node.ln_Pred = nullptr;
+    f->tf_Message.mn_ReplyPort = nullptr;
+    f->tf_Message.mn_Node.ln_Name = reinterpret_cast<char *>(bank + 76);
+    f->tf_CharData = part(8);
+    f->tf_CharLoc = part(12);
+    f->tf_CharSpace = part(16);
+    f->tf_CharKern = part(20);
+    return f;
+}
 
 void init_bitmap(BitMap *bm, int32_t planes, int32_t width, int32_t height) { InitBitMap(bm, planes, width, height); }
 int32_t blit_bitmap(BitMap *from, int32_t x1, int32_t y1, BitMap *to, int32_t x2, int32_t y2, int32_t width,

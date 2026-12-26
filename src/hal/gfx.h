@@ -54,6 +54,9 @@ uint32_t text_length(RastPort *rp, const char *s, uint32_t length);
 void set_font(RastPort *rp, TextFont *font);
 TextFont *open_font(TextAttr *attr, bool disk);
 void close_font(TextFont *font);
+// A font in a bank (AMCAF's Make Bank Font: "FONT", then the places of its parts, a TextFont, its name, its data), as
+// one to draw with
+TextFont *bank_font(uint8_t *bank);
 
 // Bitmaps
 void init_bitmap(BitMap *bm, int32_t planes, int32_t width, int32_t height);

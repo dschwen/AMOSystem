@@ -527,6 +527,9 @@ int library_init(uint32_t n)
 
 namespace amos::boot {
 
+// An extension started again (Extreinit): its cold start, if it is loaded
+bool extension_start(uint32_t n) { return library_init(n) == 0; }
+
 int libraries_load()
 {
     // the main library (linked in: its name in the configuration only
