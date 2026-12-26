@@ -42,7 +42,6 @@ constexpr int DefaultScale = 1;
 #else
 constexpr int DefaultScale = 2;
 #endif
-void display_frame(uint32_t *out);
 void mouse_buttons(bool left, bool right);
 void pointer_capture(bool on);
 void drop(const char *spec);                 // drops.cpp
@@ -115,15 +114,14 @@ unsigned clipboard_latched;
 // The mouse pointer AMOS's (the window has it: relative moves, the system's
 // pointer hidden), unless AMOS is behind the Workbench
 bool captured = true, skip_motion = true;
-uint32_t frame[FrameWidth * FrameHeight];
+Display display;
 // The last frame AMOS drew, dimmed: shown while AMOS is behind the Workbench
 // (there is no copper list then, the frames would be black)
 uint32_t held[FrameWidth * FrameHeight];
-bool holding, held_uploaded;
-// The picture last put on the window: a frame that is the same is not drawn again (an idle editor is the
-// same frame fifty times a second), unless the window needs it (an event of the window, the renderer's
-// reset) or half a second has passed
-uint32_t presented[FrameWidth * FrameHeight];
+bool holding;
+// A frame with nothing changed in it is not presented (an idle editor is the same frame fifty times a
+// second), unless the window needs it (redraw: an event of the window, the renderer's reset, the host's
+// overlay gone) or half a second has passed. The texture gets only the lines from the first changed to the last
 bool redraw = true;
 int unchanged_frames;
 uint32_t composed[FrameWidth * FrameHeight];     // the frame with the host's overlay on it
@@ -614,40 +612,41 @@ void window_frame()
         return;
     // (the system's copper list, address 0: AMOS is behind the Workbench)
     bool behind = !(host_chip_read(0x80) | host_chip_read(0x82));
-    const uint32_t *picture;
-    if (behind) {
-        if (!holding) {
-            for (int i = 0; i < FrameWidth * FrameHeight; i++) {
-                uint32_t c = frame[i];
-                held[i] = (c >> 1 & 0x7F7F7F) + (c >> 2 & 0x3F3F3F);     // 3/4 of its brightness
-            }
-            holding = true;
-            held_uploaded = false;
+    const uint32_t *picture = behind ? held : display.pixels;
+    int first = 0, last = FrameHeight - 1;
+    bool changed = redraw || behind != holding;
+    if (behind && !holding) {
+        for (int i = 0; i < FrameWidth * FrameHeight; i++) {
+            uint32_t c = display.pixels[i];
+            held[i] = (c >> 1 & 0x7F7F7F) + (c >> 2 & 0x3F3F3F);     // 3/4 of its brightness
         }
-        picture = held;
-    } else {
-        holding = false;
-        display_frame(frame);
-        picture = frame;
+    } else if (!behind) {
+        int from, to;
+        if (display.draw(from, to) && !changed) {
+            changed = true;
+            first = from;
+            last = to;
+        }
     }
-    bool over = overlay::visible();
-    if (over) {
+    holding = behind;
+    redraw = false;
+    if (overlay::visible()) {
         memcpy(composed, picture, sizeof composed);
         overlay::draw(composed);
         picture = composed;
+        changed = redraw = true;        // (all of the picture, and again the next time: without it, perhaps)
+        first = 0;
+        last = FrameHeight - 1;
     }
-    if (!redraw && unchanged_frames < 25 && !memcmp(picture, presented, sizeof presented)) {
+    if (!changed && unchanged_frames < 25) {
         unchanged_frames++;
         events();
         return;
     }
     unchanged_frames = 0;
-    redraw = false;
-    memcpy(presented, picture, sizeof presented);
-    // (the held picture only once, when nothing is on it)
-    if (!behind || over || !held_uploaded) {
-        sdl.UpdateTexture(texture, nullptr, picture, FrameWidth * 4);
-        held_uploaded = behind && !over;
+    if (changed) {
+        const int lines[4] = {0, first, FrameWidth, last - first + 1};      // an SDL_Rect
+        sdl.UpdateTexture(texture, lines, picture + first * FrameWidth, FrameWidth * 4);
     }
     sdl.RenderClear(renderer);
     sdl.RenderCopy(renderer, texture, nullptr, nullptr);

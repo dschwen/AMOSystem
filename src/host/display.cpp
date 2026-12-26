@@ -145,18 +145,209 @@ void sprite_control(Sprite &s, uint16_t pos, uint16_t ctl)
     s.attached = ctl & 0x80;
 }
 
+// Everything a line's pixels depend on, gathered as the frame's registers go. A line whose input is the one
+// it was drawn from last time is not drawn again
+struct Control {
+    uint16_t con0, con2;
+    uint16_t colours[32];       // at the line's start
+    int16_t left, right;        // the display window, lores (empty: none)
+    int16_t first;              // the first fetched pixel's lores position
+    uint16_t words;             // fetched in a plane (0: no bitplanes)
+    uint8_t depth, delay[2];
+    uint8_t sprites;            // how many of `sprite` and `change`
+    uint16_t changes;
+};
+struct SpriteBits {
+    int16_t x;
+    uint16_t planes[4];
+    uint8_t base, pair;         // the colour before its first
+};
+struct Change {                 // a colour written during the line
+    uint16_t at, colour, value;
+};
+constexpr int MaxWords = 64, MaxChanges = 256;
+
+struct LineInput {
+    Control control;
+    SpriteBits sprite[8];
+    Change change[MaxChanges];
+    uint8_t planes[6][MaxWords * 2];
+};
+
+// The input into the one the line was drawn from; whether it was another one
+bool take(LineInput &was, const LineInput &now)
+{
+    bool changed = false;
+    auto part = [&](void *old, const void *value, size_t size) {
+        if (memcmp(old, value, size)) {
+            memcpy(old, value, size);
+            changed = true;
+        }
+    };
+    part(&was.control, &now.control, sizeof was.control);
+    part(was.sprite, now.sprite, now.control.sprites * sizeof(SpriteBits));
+    part(was.change, now.change, now.control.changes * sizeof(Change));
+    for (int p = 0; p < now.control.depth; p++)
+        part(was.planes[p], now.planes[p], now.control.words * 2u);
+    return changed;
+}
+
+// Tables for the pixels: a byte of a bitplane as eight pixels of 0 or 1; a dual playfield's bits as the
+// colour in front (1-7 playfield 1's, 9-15 playfield 2's), playfield 1 or 2 being the first
+struct Tables {
+    uint64_t spread[256];
+    uint8_t dual[2][64];
+    Tables()
+    {
+        for (int b = 0; b < 256; b++) {
+            uint8_t pixels[8];
+            for (int i = 0; i < 8; i++)
+                pixels[i] = b >> (7 - i) & 1;
+            memcpy(&spread[b], pixels, 8);
+        }
+        for (int v = 0; v < 64; v++) {
+            int p1 = (v & 1) | (v >> 1 & 2) | (v >> 2 & 4), p2 = (v >> 1 & 1) | (v >> 2 & 2) | (v >> 3 & 4);
+            dual[0][v] = uint8_t(p1 ? p1 : p2 ? 8 + p2 : 0);
+            dual[1][v] = uint8_t(p2 ? 8 + p2 : p1);
+        }
+    }
+};
+const Tables tables;
+
+int frame_x(int lores)
+{
+    int x = (lores - FirstX) * 2;
+    return x < 0 ? 0 : x > FrameWidth ? FrameWidth : x;
+}
+
+// The bitplanes' value for each pixel of the frame's line (0 where nothing is fetched)
+void playfield(const LineInput &in, uint8_t *pf)
+{
+    const Control &c = in.control;
+    memset(pf, 0, FrameWidth);
+    bool hires = c.con0 & 0x8000;
+    // (a plane's delay moves it right, by up to 30 pixels)
+    uint8_t value[MaxWords * 16 + 32] = {};
+    for (int p = 0; p < c.depth; p++) {
+        uint8_t *to = value + c.delay[p & 1];
+        for (int i = 0; i < c.words * 2; i++, to += 8) {
+            uint64_t eight;
+            memcpy(&eight, to, 8);
+            eight |= tables.spread[in.planes[p][i]] << p;
+            memcpy(to, &eight, 8);
+        }
+    }
+    int width = hires ? 1 : 2, x = (c.first - FirstX) * 2;
+    int from = x < 0 ? (-x + width - 1) / width : 0, to = c.words * 16;
+    if (x + to * width > FrameWidth)
+        to = (FrameWidth - x) / width;
+    if (from >= to)
+        return;
+    if (hires)
+        memcpy(pf + x + from, value + from, size_t(to - from));
+    else
+        for (int i = from; i < to; i++)
+            pf[x + 2 * i] = pf[x + 2 * i + 1] = value[i];
+}
+
+// A line's pixels: runs in which neither the colours nor the window change
+void render(const LineInput &in, uint32_t *row)
+{
+    const Control &c = in.control;
+    bool ham = c.con0 & 0x0800, dual = !ham && c.con0 & 0x0400;
+    uint32_t colours[64];
+    auto colour = [&](int n, uint16_t value) {
+        colours[n] = rgb(value);
+        colours[n + 32] = rgb(uint16_t(value >> 1 & 0x777));    // (extra half-brite)
+    };
+    for (int n = 0; n < 32; n++)
+        colour(n, c.colours[n]);
+    int left = frame_x(c.left), right = frame_x(c.right);
+    uint8_t pf[FrameWidth];
+    playfield(in, pf);
+    if (dual)
+        for (uint8_t &v : pf)
+            v = tables.dual[c.con2 >> 6 & 1][v];
+
+    // the sprites' pixels: at each place the first sprite that has one there, shown if it is in front of
+    // the playfield's pixel
+    struct {
+        int16_t x;
+        uint8_t colour;
+    } dots[8 * 32];
+    int count = 0;
+    uint8_t taken[FrameWidth];
+    if (c.sprites)
+        memset(taken, 0, sizeof taken);
+    for (int n = 0; n < c.sprites; n++) {
+        const SpriteBits &s = in.sprite[n];
+        for (int i = 0; i < 32; i++) {
+            int x = (s.x + 1 - FirstX) * 2 + i, bit = 15 - i / 2;
+            int v = (s.planes[0] >> bit & 1) | (s.planes[1] >> bit & 1) << 1 | (s.planes[2] >> bit & 1) << 2 |
+                    (s.planes[3] >> bit & 1) << 3;
+            if (!v || x < left || x >= right || taken[x])
+                continue;
+            taken[x] = 1;
+            int priority = dual && pf[x] >= 8 ? c.con2 >> 3 & 7 : c.con2 & 7;
+            if (!pf[x] || s.pair < priority)
+                dots[count++] = {int16_t(x), uint8_t(s.base + v)};
+        }
+    }
+
+    uint32_t held = colours[0];         // (hold and modify: the last pixel's colour)
+    int change = 0;
+    for (int x = 0; x < FrameWidth;) {
+        for (; change < c.changes && frame_x(in.change[change].at) <= x; change++)
+            colour(in.change[change].colour, in.change[change].value);
+        int end = change < c.changes ? frame_x(in.change[change].at) : FrameWidth;
+        int from = left < x ? x : left > end ? end : left, to = right > end ? end : right < from ? from : right;
+        for (int i = x; i < from; i++)
+            row[i] = colours[0];
+        if (!ham) {
+            for (int i = from; i < to; i++)
+                row[i] = colours[pf[i]];
+        } else {
+            for (int i = from; i < to; i++) {
+                uint32_t v = pf[i] & 15u;
+                switch (pf[i] >> 4) {
+                case 0: held = colours[v]; break;
+                case 1: held = (held & 0xFFFF00) | v * 17; break;
+                case 2: held = (held & 0x00FFFF) | v * 17 << 16; break;
+                case 3: held = (held & 0xFF00FF) | v * 17 << 8; break;
+                }
+                row[i] = held;
+            }
+        }
+        for (int i = to; i < end; i++)
+            row[i] = colours[0];
+        for (int i = 0; i < count; i++)
+            if (dots[i].x >= x && dots[i].x < end)
+                row[dots[i].x] = colours[dots[i].colour];
+        x = end;
+    }
+}
+
 } // namespace
 
-// The frame into rgb (FrameWidth by FrameHeight, 0x00RRGGBB)
-void display_frame(uint32_t *out)
+struct Display::Inputs {
+    LineInput line[FrameHeight];
+};
+
+Display::Display() : inputs(new Inputs()) {}
+Display::~Display() { delete inputs; }
+
+// The frame as the registers and the memory are now. The lines that are not as they were in the last one
+// are drawn; the first and the last of them (none: false)
+bool Display::draw(int &first_changed, int &last_changed)
 {
+    first_changed = FrameHeight;
+    last_changed = -1;
     State st;
     for (uint32_t o = 0; o < 0x200; o += 2)
         st[o] = host_chip_read(o);
     State copper_start = st;
     copper(copper_start);
     uint16_t dma = host_chip_read(0x02);
-    bool on = (dma & 0x0300) == 0x0300;      // DMAEN, BPLEN
     uint32_t planes[6];
     for (int p = 0; p < 6; p++)
         planes[p] = uint32_t(st[0xE0 + 4 * p]) << 16 | st[0xE2 + 4 * p];
@@ -165,24 +356,24 @@ void display_frame(uint32_t *out)
         sprites[n].at = uint32_t(st[0x120 + 4 * n]) << 16 | st[0x122 + 4 * n];
         sprites[n].vstart = sprites[n].vstop = -1;
     }
+    static LineInput in;
     bool vdisplay = false;
     int w = 0;
     for (int line = 0; line < Lines; line++) {
+        Control &c = in.control;
+        memset(&c, 0, sizeof c);
         // the writes for this line (the colours later in it: later)
-        const Write *later = nullptr;
-        int later_count = 0;
+        int later = w;
         for (; w < write_count && writes[w].line <= line; w++) {
             uint16_t o = writes[w].offset, v = writes[w].value;
             if (writes[w].at) {
-                if (!later)
-                    later = &writes[w];
-                later_count = int(&writes[w] - later) + 1;
+                if (c.changes < MaxChanges)
+                    in.change[c.changes++] = {uint16_t(writes[w].at), uint16_t((o - 0x180) >> 1), v};
                 continue;
             }
             if (o == 0x96) {            // DMACON through the copper
                 host_chip_write(o, v);
                 dma = host_chip_read(0x02);
-                on = (dma & 0x0300) == 0x0300;
                 continue;
             }
             st[o] = v;
@@ -201,76 +392,49 @@ void display_frame(uint32_t *out)
                 sprite_control(sprites[n], st[0x140 + 8 * n], st[0x142 + 8 * n]);
             }
         }
+        for (int n = 0; n < 32; n++)
+            c.colours[n] = st[0x180 + 2 * n];
+        for (; later < w; later++)
+            if (writes[later].at)
+                st[writes[later].offset] = writes[later].value;
+
         uint16_t diwstrt = st[0x8E], diwstop = st[0x90];
         int vstart = diwstrt >> 8, vstop = diwstop >> 8;
         if (!(vstop & 0x80))
             vstop |= 0x100;
-        int hstart = diwstrt & 0xFF, hstop = (diwstop & 0xFF) | 0x100;
         if (line == vstart)
             vdisplay = true;
         if (line == vstop)
             vdisplay = false;
-        uint16_t con0 = st[0x100], con1 = st[0x102], con2 = st[0x104];
-        bool hires = con0 & 0x8000, ham = con0 & 0x0800, dual = con0 & 0x0400;
-        int depth = con0 >> 12 & 7;
+        if (vdisplay) {
+            c.left = diwstrt & 0xFF;
+            c.right = (diwstop & 0xFF) | 0x100;
+        }
+        c.con0 = st[0x100];
+        c.con2 = st[0x104];
+        // the bitplanes' words (DMAEN, BPLEN)
+        int depth = c.con0 >> 12 & 7;
         if (depth > 6)
             depth = 6;
-        bool ehb = depth == 6 && !ham && !dual;
-        uint32_t colours[64];
-        for (int c = 0; c < 32; c++) {
-            colours[c] = rgb(st[0x180 + 2 * c]);
-            colours[c + 32] = rgb(uint16_t(st[0x180 + 2 * c] >> 1 & 0x777));
-        }
-        int y = line - FirstLine;
-        uint32_t *row = y >= 0 && y < FrameHeight ? out + y * FrameWidth : nullptr;
-        // the line's pixels (hires positions of the frame): the background
-        uint8_t pf[FrameWidth];
-        memset(pf, 0, sizeof pf);
-        bool fetched = on && vdisplay && depth;
-        int ddfstrt = st[0x92] & 0xFC, ddfstop = st[0x94] & 0xFC;
-        int words = hires ? (ddfstop - ddfstrt) / 4 + 2 : (ddfstop - ddfstrt) / 8 + 1;
-        if (words < 0 || words > 64)
-            words = 0;
-        if (fetched && words) {
-            // the first pixel's lores position, the delays
-            int first = hires ? ddfstrt * 2 + 9 : ddfstrt * 2 + 17;
-            int delay1 = con1 & 15, delay2 = con1 >> 4 & 15;
-            int pixels = words * 16;
-            // each plane's bits, a word read once for its 16 pixels (the plane's delay moves it right)
-            uint8_t value[64 * 16] = {};
-            for (int p = 0; p < depth; p++) {
-                int delay = (p & 1) ? delay2 : delay1;
-                if (hires)
-                    delay *= 2;
-                uint16_t word = 0;
-                for (int i = delay; i < pixels; i++) {
-                    int k = i - delay;
-                    if (!(k & 15))
-                        word = chip_w(planes[p] + uint32_t(k >> 4) * 2);
-                    if (word & (0x8000 >> (k & 15)))
-                        value[i] |= uint8_t(1 << p);
+        if ((dma & 0x0300) == 0x0300 && vdisplay && depth) {
+            bool hires = c.con0 & 0x8000;
+            int ddfstrt = st[0x92] & 0xFC, ddfstop = st[0x94] & 0xFC;
+            int words = hires ? (ddfstop - ddfstrt) / 4 + 2 : (ddfstop - ddfstrt) / 8 + 1;
+            if (words > 0 && words <= MaxWords) {
+                c.words = uint16_t(words);
+                c.depth = uint8_t(depth);
+                c.first = int16_t(ddfstrt * 2 + (hires ? 9 : 17));
+                for (int i = 0; i < 2; i++)
+                    c.delay[i] = uint8_t((st[0x102] >> 4 * i & 15) << hires);
+                for (int p = 0; p < depth; p++) {
+                    memcpy(in.planes[p], ptr<void>(planes[p] & ~1u), size_t(words) * 2);
+                    planes[p] += uint32_t(words * 2 + int16_t(p & 1 ? st[0x10A] : st[0x108]));
                 }
-            }
-            for (int i = 0; i < pixels; i++) {
-                // to the frame's hires positions
-                int x = hires ? (first - FirstX) * 2 + i : (first - FirstX) * 2 + 2 * i;
-                for (int r = 0; r < (hires ? 1 : 2); r++)
-                    if (x + r >= 0 && x + r < FrameWidth)
-                        pf[x + r] = value[i];
-            }
-            for (int p = 0; p < depth; p++) {
-                int16_t mod = int16_t(p & 1 ? st[0x10A] : st[0x108]);
-                planes[p] += uint32_t(words * 2 + mod);
             }
         }
         // the sprites of the line
-        int16_t sprite_colour[FrameWidth];
-        uint8_t sprite_pair[FrameWidth];
-        for (int i = 0; i < FrameWidth; i++)
-            sprite_colour[i] = -1;
-        if (dma & 0x0220 && (dma & 0x0220) == 0x0220) {
-            for (int n = 0; n < 8; n++) {
-                Sprite &s = sprites[n];
+        if ((dma & 0x0220) == 0x0220) {
+            for (Sprite &s : sprites) {
                 s.shown = false;
                 if (!s.at)
                     continue;
@@ -299,123 +463,49 @@ void display_frame(uint32_t *out)
                 }
             }
             for (int n = 0; n < 8; n++) {
-                Sprite &s = sprites[n];
-                if (!s.shown)
-                    continue;
+                const Sprite &s = sprites[n];
                 bool odd = n & 1;
-                if (odd && s.attached_line)
-                    continue;               // with its even partner
-                for (int i = 0; i < 16; i++) {
-                    int bits = (s.data >> (15 - i) & 1) | (s.datb >> (15 - i) & 1) << 1;
-                    int colour;
-                    if (!odd && sprites[n + 1].attached_line && sprites[n + 1].shown) {
-                        const Sprite &o = sprites[n + 1];
-                        bits |= (o.data >> (15 - i) & 1) << 2 | (o.datb >> (15 - i) & 1) << 3;
-                        if (!bits)
-                            continue;
-                        colour = 16 + bits;
-                    } else {
-                        if (!bits)
-                            continue;
-                        colour = 16 + (n >> 1) * 4 + bits;
-                    }
-                    int x = (s.x + 1 + i - FirstX) * 2;
-                    for (int r = 0; r < 2; r++)
-                        if (x + r >= 0 && x + r < FrameWidth && sprite_colour[x + r] < 0) {
-                            sprite_colour[x + r] = int16_t(colour);
-                            sprite_pair[x + r] = uint8_t(n >> 1);
-                        }
+                if (!s.shown || (odd && s.attached_line))
+                    continue;               // (an attached one with its even partner)
+                SpriteBits bits = {int16_t(s.x), {s.data, s.datb, 0, 0}, uint8_t(16 + (n >> 1) * 4), uint8_t(n >> 1)};
+                if (!odd && sprites[n + 1].shown && sprites[n + 1].attached_line) {
+                    bits.planes[2] = sprites[n + 1].data;
+                    bits.planes[3] = sprites[n + 1].datb;
+                    bits.base = 16;
                 }
+                in.sprite[c.sprites++] = bits;
             }
         }
-        if (!row) {
-            for (; later_count; later++, later_count--)
-                if (later->at)
-                    st[later->offset] = later->value;
+        int y = line - FirstLine;
+        if (y < 0 || y >= FrameHeight)
             continue;
+        if (take(inputs->line[y], in) || !drawn) {
+            render(in, pixels + y * FrameWidth);
+            if (y < first_changed)
+                first_changed = y;
+            last_changed = y;
         }
-        // the pixels: the window, the playfields, the sprites in front of them
-        uint32_t ham_colour = colours[0];
-        int pf1p = con2 & 7, pf2p = con2 >> 3 & 7;
-        bool pf2_first = con2 & 0x40;
-        for (int x = 0; x < FrameWidth; x++) {
-            int lores = FirstX + x / 2;
-            // the colours written during the line, from their position
-            while (later_count && later->at <= lores) {
-                if (later->at) {
-                    int c = (later->offset - 0x180) >> 1;
-                    st[later->offset] = later->value;
-                    colours[c] = rgb(later->value);
-                    colours[c + 32] = rgb(uint16_t(later->value >> 1 & 0x777));
-                }
-                later++;
-                later_count--;
-            }
-            bool window = vdisplay && lores >= hstart && lores < hstop;
-            uint32_t c = colours[0];
-            int playfield = 0;      // 0 none, 1 or 2
-            if (window && fetched) {
-                int v = pf[x];
-                if (ham) {
-                    int ctrl = v >> 4 & 3, data = v & 15;
-                    uint32_t r = ham_colour >> 16 & 0xFF, g = ham_colour >> 8 & 0xFF, b = ham_colour & 0xFF;
-                    if (ctrl == 0)
-                        ham_colour = colours[data];
-                    else if (ctrl == 1)
-                        ham_colour = r << 16 | g << 8 | data * 17;
-                    else if (ctrl == 2)
-                        ham_colour = uint32_t(data * 17) << 16 | g << 8 | b;
-                    else
-                        ham_colour = r << 16 | uint32_t(data * 17) << 8 | b;
-                    c = ham_colour;
-                    playfield = v ? 1 : 0;
-                } else if (dual) {
-                    int p1 = (v & 1) | (v >> 1 & 2) | (v >> 2 & 4), p2 = (v >> 1 & 1) | (v >> 2 & 2) | (v >> 3 & 4);
-                    if (pf2_first ? p2 : !p1 && p2) {
-                        c = colours[8 + p2];
-                        playfield = 2;
-                    } else if (p1) {
-                        c = colours[p1];
-                        playfield = 1;
-                    }
-                } else {
-                    c = colours[ehb ? v : v & 31];
-                    playfield = v ? 1 : 0;
-                }
-            }
-            if (window && sprite_colour[x] >= 0) {
-                int pair = sprite_pair[x];
-                int priority = playfield == 2 ? pf2p : pf1p;
-                if (!playfield || pair < priority)
-                    c = colours[sprite_colour[x]];
-            }
-            row[x] = window ? c : colours[0];
-        }
-        // (and those past the frame's right edge)
-        for (; later_count; later++, later_count--)
-            if (later->at)
-                st[later->offset] = later->value;
     }
+    drawn = true;
+    return last_changed >= 0;
 }
-
-} // namespace amos::host
-
-namespace amos::host {
 
 // The frame as a PPM file (AMOS_SHOT: when AMOS ends)
 void display_save(const char *path)
 {
-    static uint32_t frame[FrameWidth * FrameHeight];
-    display_frame(frame);
     FILE *f = fopen(path, "wb");
     if (!f)
         return;
+    Display *display = new Display();
+    int first, last;
+    display->draw(first, last);
     fprintf(f, "P6\n%d %d\n255\n", FrameWidth, FrameHeight);
-    for (uint32_t p : frame) {
+    for (uint32_t p : display->pixels) {
         uint8_t c[3] = {uint8_t(p >> 16), uint8_t(p >> 8), uint8_t(p)};
         fwrite(c, 1, 3, f);
     }
     fclose(f);
+    delete display;
 }
 
 } // namespace amos::host
